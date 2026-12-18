@@ -1,0 +1,2862 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="canopy">
+  <title>寵物飼養前全方位評估與互動式情境模擬</title>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Canopy earth strata) */
+      --background: #faf6ef;
+      --surface-container-low: #f0eae0;
+      --surface-container: #e8e0d2;
+      --surface-container-high: #ddd3c2;
+
+      /* Ink */
+      --on-surface: #2a302b;
+      --on-surface-variant: #4a524b;
+
+      /* Lines */
+      --outline: #737872;
+      --outline-variant: #cbc5b8;
+
+      /* Accents */
+      --primary: #366948;
+      --on-primary: #ffffff;
+      --primary-container: #d8efe0;
+      --on-primary-container: #1f4d30;
+      --secondary: #5c635c;
+      --tertiary: #8f5822;
+      --tertiary-container: #f2d4a7;
+      --on-tertiary-container: #6e3f0c;
+      --error: #b83230;
+      --on-error: #ffffff;
+      --error-container: #f7e1df;
+      --on-error-container: #7c1f1d;
+
+      /* Data series */
+      --data-1: #366948;
+      --data-1-fill: rgb(54 105 72 / 0.22);
+      --data-2: #8f5822;
+      --data-3: #a85438;
+      --data-4: #4b6b78;
+      --data-context: #b5b0a3;
+
+      /* Semantic & Focus */
+      --positive: #2d6a43;
+      --positive-container: #d8efe0;
+      --on-positive-container: #1f4d30;
+      --warning: #9e6118;
+      --warning-container: #f5dfb9;
+      --on-warning-container: #633908;
+      --focus: var(--primary);
+
+      /* Fonts (CJK listed first per non-Latin guidelines) */
+      --font-headline: 'Noto Serif TC', 'Literata', serif;
+      --font-body: 'Noto Sans TC', 'Nunito Sans', sans-serif;
+      --font-label: 'Geist Mono', 'Noto Sans TC', monospace;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.35rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.55rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Shape */
+      --rounded: 0.625rem;
+      --rounded-lg: 1rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --shadow-soft: 0 4px 20px rgb(42 48 43 / 0.06);
+      --shadow-soft-hover: 0 8px 28px rgb(42 48 43 / 0.09);
+      --border-soft: 1px solid rgb(203 197 184 / 0.75);
+      --focus-ring: 0 0 0 3px rgb(54 105 72 / 0.25);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.65;
+      scroll-behavior: smooth;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1220px;
+      margin: 0 auto;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      margin: 0;
+      color: var(--on-surface);
+      line-height: 1.2;
+    }
+    h1 {
+      font-size: var(--display-size);
+      font-weight: 700;
+    }
+    h2 {
+      font-size: var(--headline-size);
+      font-weight: 700;
+    }
+    h3 {
+      font-size: var(--subhead-size);
+      font-weight: 700;
+    }
+    p { margin: 0; }
+
+    .kicker {
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .mono-badge {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      font-variant-numeric: tabular-nums;
+    }
+    .key-figure {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: clamp(2rem, 1.5rem + 1.5vw, 2.75rem);
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Header & Controls */
+    .hero-header {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      padding-bottom: var(--space-lg);
+      border-bottom: var(--border-soft);
+    }
+    .hero-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+    .hero-title-group {
+      max-width: 65ch;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .hero-subtitle {
+      color: var(--on-surface-variant);
+      max-width: 62ch;
+    }
+    .hero-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .segmented-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      background: var(--surface-container-low);
+      padding: var(--space-xs);
+      border-radius: var(--rounded);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      border-radius: var(--rounded);
+      border: 0;
+      font-size: var(--body-size);
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+      text-decoration: none;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--on-primary-container);
+    }
+    .btn-secondary {
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--surface-container-high);
+    }
+    .btn-ghost {
+      background-color: transparent;
+      color: var(--on-surface-variant);
+      min-height: 44px;
+      padding: 0 var(--space-md);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+    }
+    .btn-seg {
+      background-color: transparent;
+      color: var(--on-surface-variant);
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      border-radius: var(--rounded);
+      border: 0;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .btn-seg.is-active {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-danger-outline {
+      background-color: transparent;
+      color: var(--error);
+      border: var(--border-soft);
+    }
+    .btn-danger-outline.is-armed {
+      background-color: var(--error);
+      color: var(--on-error);
+    }
+
+    /* Canopy Almanac Cycle Strip */
+    .season-strip {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      box-shadow: var(--shadow-soft);
+    }
+    .season-strip-label {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .season-cells {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .season-cell-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      border-radius: var(--rounded);
+      border: 0;
+      background-color: var(--surface-container-high);
+      color: var(--on-surface-variant);
+      font-weight: 700;
+      font-size: var(--label-size);
+      cursor: pointer;
+      transition: background-color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .season-cell-btn:hover { transform: translateY(-1px); }
+    .season-cell-btn.is-prep {
+      background-color: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+    .season-cell-btn.is-peak {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .cell-num {
+      font-family: var(--font-label);
+      padding: 2px 6px;
+      border-radius: var(--rounded);
+      background-color: rgb(255 255 255 / 0.35);
+    }
+
+    /* Cards */
+    .card {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      border: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .card.is-interactive {
+      box-shadow: var(--shadow-soft);
+      transition: box-shadow var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+    }
+    .card.is-interactive:hover {
+      box-shadow: var(--shadow-soft-hover);
+      transform: translateY(-2px);
+    }
+    .card.is-leaf-highlight {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      box-shadow: var(--shadow-soft);
+    }
+    .card.is-leaf-highlight h2,
+    .card.is-leaf-highlight h3,
+    .card.is-leaf-highlight .key-figure {
+      color: var(--on-primary-container);
+    }
+
+    /* Live Readiness Headline Band */
+    .readiness-band {
+      display: grid;
+      grid-template-columns: minmax(280px, 1.35fr) minmax(0, 1.65fr);
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+    .dim-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .dim-card {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .dim-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    .dim-score {
+      font-family: var(--font-headline);
+      font-size: 1.5rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: var(--rounded-full);
+      background-color: var(--surface-container-high);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: var(--rounded-full);
+      transition: width var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+    }
+
+    /* Tags & Status Pills */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-full);
+      font-size: var(--label-size);
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    .tag-ochre {
+      background-color: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+    .tag-leaf {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .tag-danger {
+      background-color: var(--error-container);
+      color: var(--on-error-container);
+    }
+    .tag-warn {
+      background-color: var(--warning-container);
+      color: var(--on-warning-container);
+    }
+    .tag-stone {
+      background-color: var(--surface-container);
+      color: var(--on-surface-variant);
+    }
+
+    /* Module Sections */
+    .module-section {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+      padding-top: var(--space-lg);
+      border-top: var(--border-soft);
+    }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+    .section-head-text {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      max-width: 65ch;
+    }
+    .section-desc {
+      color: var(--on-surface-variant);
+    }
+
+    /* Asymmetric Layouts */
+    .assess-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(310px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    /* Form Controls */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-weight: 700;
+      font-size: var(--body-size);
+      color: var(--on-surface);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    .field-hint {
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      font-weight: 600;
+    }
+    .input-control, .select-control {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--border-soft);
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-size: var(--body-size);
+    }
+    .select-control {
+      padding-right: var(--space-xl);
+    }
+    .input-control:focus, .select-control:focus {
+      outline: 3px solid var(--focus);
+      outline-offset: 1px;
+    }
+
+    /* Custom Radio / Check Option Cards */
+    .choice-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .choice-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      border-radius: var(--rounded);
+      background-color: var(--background);
+      border: var(--border-soft);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .choice-item:hover {
+      background-color: var(--surface-container);
+    }
+    .choice-item.is-selected {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      box-shadow: inset 0 0 0 2px var(--primary);
+    }
+    .choice-item input[type="checkbox"],
+    .choice-item input[type="radio"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .choice-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .choice-sub {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .choice-item.is-selected .choice-sub {
+      color: var(--on-primary-container);
+    }
+
+    /* Cost Estimator Box */
+    .estimator-box {
+      background-color: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .est-metric {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .est-val {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 1.125rem;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Scenario Cards */
+    .scenario-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .scenario-feedback {
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      font-size: 0.9375rem;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .scenario-feedback.is-good {
+      background-color: var(--positive-container);
+      color: var(--on-positive-container);
+    }
+    .scenario-feedback.is-warn {
+      background-color: var(--warning-container);
+      color: var(--on-warning-container);
+    }
+    .scenario-feedback.is-bad {
+      background-color: var(--error-container);
+      color: var(--on-error-container);
+    }
+
+    /* Breed Matcher & Catalog */
+    .matcher-controls {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .breed-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(290px, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .breed-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .breed-card {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      cursor: pointer;
+      border: 0;
+      text-align: left;
+      width: 100%;
+      box-shadow: var(--shadow-soft);
+      transition: transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .breed-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-soft-hover);
+    }
+    .breed-card.is-active {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      box-shadow: inset 0 0 0 2px var(--primary);
+    }
+    .breed-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+    }
+    .breed-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .breed-card.is-active .breed-meta {
+      color: var(--on-primary-container);
+    }
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    .breed-detail-panel {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+      background-color: var(--background);
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+    }
+    .spec-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .spec-k {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .spec-v {
+      font-weight: 700;
+      font-size: 0.9375rem;
+    }
+
+    /* Food Traffic Light */
+    .filter-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .food-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .food-card {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      border-left: 5px solid var(--primary);
+    }
+    .food-card.is-red { border-left-color: var(--error); }
+    .food-card.is-yellow { border-left-color: var(--warning); }
+    .food-card.is-green { border-left-color: var(--positive); }
+    .food-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .callout-box {
+      background-color: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .callout-box.is-alert {
+      background-color: var(--error-container);
+      color: var(--on-error-container);
+    }
+
+    /* Final Dashboard & Checklist */
+    .final-grid {
+      display: grid;
+      grid-template-columns: minmax(290px, 1fr) minmax(0, 1.25fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .chart-box {
+      position: relative;
+      width: 100%;
+      min-height: 320px;
+      height: 320px;
+    }
+    .advice-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      padding: 0;
+      margin: 0;
+      list-style: none;
+    }
+    .advice-item {
+      background-color: var(--background);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      border-left: 4px solid var(--tertiary);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .advice-item.is-priority-high { border-left-color: var(--error); }
+    .advice-item.is-ok { border-left-color: var(--positive); }
+
+    .checklist-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+    .add-item-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: var(--space-sm);
+    }
+    .checklist-groups {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding: var(--space-sm) 0;
+      border-bottom: var(--border-soft);
+      cursor: pointer;
+    }
+    .check-row:last-child { border-bottom: 0; }
+    .check-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+    .check-row.is-done .check-title {
+      text-decoration: line-through;
+      color: var(--on-surface-variant);
+    }
+    .inline-toast {
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 700;
+      font-size: var(--label-size);
+    }
+    .inline-toast.is-hidden { display: none; }
+
+    /* Footer */
+    .site-footer {
+      border-top: var(--border-soft);
+      padding-top: var(--space-lg);
+      padding-bottom: var(--space-xl);
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 900px) {
+      .readiness-band,
+      .breed-layout,
+      .final-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .dim-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .season-cells {
+        width: 100%;
+      }
+      .season-cell-btn {
+        flex: 1 1 45%;
+        justify-content: flex-start;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <!-- HEADER -->
+    <header class="hero-header">
+      <div class="hero-top-row">
+        <div class="hero-title-group">
+          <span class="kicker">
+            <i data-lucide="sprout" width="16" height="16" aria-hidden="true"></i>
+            毛孩飼前評估工作坊 · 生命教育與實務決策模擬
+          </span>
+          <h1>寵物飼養前全方位評估與互動式情境模擬</h1>
+          <p class="hero-subtitle">
+            在迎接 10–20 年的生命夥伴前，透過經濟預算、時間空間、法規責任、三大突發危機演練、犬貓 42 品種契合度與飲食紅綠燈，即時檢視您的飼育準備度與改善行動方案。
+          </p>
+        </div>
+      </div>
+
+      <div class="hero-toolbar">
+        <div class="segmented-group" role="group" aria-label="選擇評估對象">
+          <button type="button" class="btn-seg is-active" id="btn-species-dog" onclick="setTargetSpecies('dog')">評估狗狗</button>
+          <button type="button" class="btn-seg" id="btn-species-cat" onclick="setTargetSpecies('cat')">評估貓咪</button>
+          <button type="button" class="btn-seg" id="btn-species-both" onclick="setTargetSpecies('both')">犬貓皆納入</button>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:var(--space-sm); align-items:center;">
+          <button type="button" class="btn btn-secondary" onclick="applyPreset('renter')">範例：都會小資租屋族</button>
+          <button type="button" class="btn btn-secondary" onclick="applyPreset('ready')">範例：充足備案家庭</button>
+          <button type="button" class="btn btn-danger-outline" id="btn-reset-all" onclick="handleResetClick(this)">重設評估</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- CANOPY 5-STAGE PROGRESS STRIP -->
+    <nav class="season-strip" aria-label="評估流程導覽">
+      <div class="season-strip-label">
+        <span class="kicker">評估進度週期表</span>
+        <span id="strip-progress-text" class="mono-badge" style="color:var(--on-surface-variant);">已完成 0 / 5 模組檢核</span>
+      </div>
+      <div class="season-cells">
+        <button type="button" class="season-cell-btn is-prep" id="nav-step-1" onclick="jumpToSection('mod-1')"><span class="cell-num">01</span>基礎評估</button>
+        <button type="button" class="season-cell-btn" id="nav-step-2" onclick="jumpToSection('mod-2')"><span class="cell-num">02</span>情境模擬</button>
+        <button type="button" class="season-cell-btn" id="nav-step-3" onclick="jumpToSection('mod-3')"><span class="cell-num">03</span>品種契合</button>
+        <button type="button" class="season-cell-btn" id="nav-step-4" onclick="jumpToSection('mod-4')"><span class="cell-num">04</span>飲食紅綠燈</button>
+        <button type="button" class="season-cell-btn" id="nav-step-5" onclick="jumpToSection('mod-5')"><span class="cell-num">05</span>總評與清單</button>
+      </div>
+    </nav>
+
+    <!-- LIVE TOP READOUT (LEAD WITH THE RESULT) -->
+    <section class="readiness-band" aria-label="即時飼育準備度摘要">
+      <article class="card is-leaf-highlight">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:var(--space-sm); flex-wrap:wrap;">
+          <span class="mono-badge" id="top-species-label">目標物種：狗狗</span>
+          <span class="tag tag-ochre" id="top-tier-badge">尚需補強</span>
+        </div>
+        <div style="display:flex; align-items:baseline; gap:var(--space-sm);">
+          <span class="key-figure" id="top-total-score">64</span>
+          <span class="mono-badge">/ 100 分 · 飼育準備度總分</span>
+        </div>
+        <p id="top-tier-summary">目前具備基本飼養意願，但部分關鍵項目（例如緊急醫療預備金或居家防墜安全網）仍待補足。</p>
+        <div style="display:flex; flex-wrap:wrap; gap:var(--space-sm); margin-top:auto;">
+          <button type="button" class="btn btn-primary" onclick="jumpToSection('mod-5')">查看雷達圖與改善行動</button>
+          <button type="button" class="btn btn-secondary" onclick="jumpToSection('mod-3')">找尋契合品種</button>
+        </div>
+      </article>
+
+      <div class="dim-grid">
+        <div class="dim-card">
+          <div class="dim-header">
+            <span class="kicker">經濟能力</span>
+            <span class="dim-score" id="dim-val-fin">60</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="dim-bar-fin" style="width:60%; background-color:var(--data-1);"></div></div>
+          <span class="mono-badge" style="color:var(--on-surface-variant);" id="dim-note-fin">月費 NT$1,700–4,000 + 醫療預備金</span>
+        </div>
+        <div class="dim-card">
+          <div class="dim-header">
+            <span class="kicker">時間投入</span>
+            <span class="dim-score" id="dim-val-time">65</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="dim-bar-time" style="width:65%; background-color:var(--data-2);"></div></div>
+          <span class="mono-badge" style="color:var(--on-surface-variant);" id="dim-note-time">每日建議 1–3 小時陪伴與清潔</span>
+        </div>
+        <div class="dim-card">
+          <div class="dim-header">
+            <span class="kicker">環境安全</span>
+            <span class="dim-score" id="dim-val-env">55</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="dim-bar-env" style="width:55%; background-color:var(--data-3);"></div></div>
+          <span class="mono-badge" style="color:var(--on-surface-variant);" id="dim-note-env">租屋同意書與門窗防墜措施</span>
+        </div>
+        <div class="dim-card">
+          <div class="dim-header">
+            <span class="kicker">照護與法規知識</span>
+            <span class="dim-score" id="dim-val-know">75</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="dim-bar-know" style="width:75%; background-color:var(--data-4);"></div></div>
+          <span class="mono-badge" style="color:var(--on-surface-variant);" id="dim-note-know">晶片、疫苗、絕育與正向教養</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 1: OWNER BASIC ASSESSMENT -->
+    <section class="module-section" id="mod-1">
+      <div class="section-head">
+        <div class="section-head-text">
+          <span class="kicker">模組 01 · 飼主基礎能力評估</span>
+          <h2>檢視經濟緩衝、每日陪伴時間、居住防護與法定責任</h2>
+          <p class="section-desc">依據台灣寵物照護實務成本與《動物保護法》規範，調整符合您現況的條件，系統將即時更新下方總分與雷達圖。</p>
+        </div>
+      </div>
+
+      <div class="assess-grid">
+        <!-- Card 1A: Financial -->
+        <article class="card is-interactive">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h3>1. 經濟能力與醫療風險評估</h3>
+            <span class="tag tag-ochre">無健保自費體系</span>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="sel-monthly-budget">
+              <span>每月可穩定負擔的常態開銷</span>
+              <span class="field-hint">參考：NT$1,700–$4,000/月</span>
+            </label>
+            <select id="sel-monthly-budget" class="select-control" onchange="updateAssessment()">
+              <option value="low">NT$1,700 以下（預算緊繃，可能壓縮主食與驅蟲品質）</option>
+              <option value="mid" selected>NT$1,700 – $3,000（符合小型犬或一般成貓常態開銷）</option>
+              <option value="high">NT$3,001 – $5,000（可涵蓋高品質濕食、保健品與大型犬糧）</option>
+              <option value="ultra">NT$5,000 以上（充裕支援各體型與慢性照護）</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="sel-init-budget">
+              <span>初期一次性建置預算（用品＋健檢＋晶片＋絕育）</span>
+              <span class="field-hint">參考：NT$3,000–$10,000</span>
+            </label>
+            <select id="sel-init-budget" class="select-control" onchange="updateAssessment()">
+              <option value="low">NT$3,000 以下（僅能負擔基礎必需品）</option>
+              <option value="mid" selected>NT$3,000 – $10,000（完整涵蓋用品、健檢、疫苗、晶片與絕育）</option>
+              <option value="high">NT$10,000 以上（可購置高規格防護與耐用設施）</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="sel-med-reserve">
+              <span>緊急醫療預備金 / 寵物保險規劃</span>
+              <span class="field-hint">急診手術可達 NT$3萬–$30萬+</span>
+            </label>
+            <select id="sel-med-reserve" class="select-control" onchange="updateAssessment()">
+              <option value="none">尚未準備預備金，也無投保寵物保險計畫</option>
+              <option value="small" selected>備有 NT$1萬–$3萬 緊急基金（僅夠基礎住院檢查）</option>
+              <option value="medium">備有 NT$3萬–$10萬 專用醫療金，或已規劃寵物保險</option>
+              <option value="strong">備有 NT$10萬–$30萬+ 重症醫療專款與保險雙重保障</option>
+            </select>
+          </div>
+
+          <div class="estimator-box">
+            <div class="est-metric">
+              <span class="mono-badge" style="color:var(--on-surface-variant);">預估首年總投入</span>
+              <span class="est-val" id="est-first-year">NT$34,700</span>
+            </div>
+            <div class="est-metric">
+              <span class="mono-badge" style="color:var(--on-surface-variant);">建議醫療緩衝水位</span>
+              <span class="est-val" id="est-reserve-status">尚缺緩衝</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 1B: Time & Space -->
+        <article class="card is-interactive">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h3>2. 時間投入與居住安全環境</h3>
+            <span class="tag tag-leaf">10–20 年長期承諾</span>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="sel-daily-time">
+              <span>每日固定陪伴、清理與散步時間</span>
+              <span class="field-hint">參考：1–3 小時（狗每日外出1–2次）</span>
+            </label>
+            <select id="sel-daily-time" class="select-control" onchange="updateAssessment()">
+              <option value="under1">少於 1 小時（加班頻繁，極易造成焦慮與拆家）</option>
+              <option value="one2two" selected>1 – 2 小時（可完成餵食、清潔與基本陪伴/散步）</option>
+              <option value="two3plus">2 – 3 小時以上（充裕運動放電與互動訓練）</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="sel-travel-plan">
+              <span>出遠門・出差・旅遊時的照護方案</span>
+            </label>
+            <select id="sel-travel-plan" class="select-control" onchange="updateAssessment()">
+              <option value="none">尚未思考過，屆時再找朋友幫忙</option>
+              <option value="sitter" selected>已確認可靠親友或專業到府保母/寵物旅館預算</option>
+              <option value="family">同住家人可輪流接手，作息不中斷</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="sel-housing">
+              <span>居住現況與房東／同住者共識</span>
+            </label>
+            <select id="sel-housing" class="select-control" onchange="updateAssessment()">
+              <option value="rent_unconfirmed">租屋中，尚未確認房東是否允許養寵物</option>
+              <option value="rent_ok" selected>租屋已獲房東書面同意，同住者均支持</option>
+              <option value="owned_conflict">自有住宅，但同住家人仍有反對或過敏疑慮</option>
+              <option value="owned_ok">自有住宅，且全體家庭成員均同意支持</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <span class="field-label">居家安全防護落實度（可複選）</span>
+            <div class="choice-list">
+              <label class="choice-item">
+                <input type="checkbox" id="chk-env-window" checked onchange="updateAssessment()">
+                <span class="choice-text">
+                  <strong>門窗防墜與防逃安全防護</strong>
+                  <span class="choice-sub">設置貓咪防墜防護網、陽台鎖扣或玄關防衝出門欄</span>
+                </span>
+              </label>
+              <label class="choice-item">
+                <input type="checkbox" id="chk-env-hazard" onchange="updateAssessment()">
+                <span class="choice-text">
+                  <strong>危險物品收納與通風空間規劃</strong>
+                  <span class="choice-sub">收妥電線、清潔劑、藥品與小零件，避免吞食異物</span>
+                </span>
+              </label>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 1C: Law & Care Knowledge -->
+        <article class="card is-interactive">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h3>3. 法定責任與照護知識檢核</h3>
+            <span class="tag tag-stone">動保法義務</span>
+          </div>
+          <p style="color:var(--on-surface-variant); font-size:0.9375rem;">請依您真實的意願與心理準備勾選以下項目：</p>
+
+          <div class="choice-list">
+            <label class="choice-item">
+              <input type="checkbox" id="chk-law-chip" checked onchange="updateAssessment()">
+              <span class="choice-text">
+                <strong>辦理寵物登記（植入晶片）</strong>
+                <span class="choice-sub">依法完成飼主身分登記，走失時提高尋回率</span>
+              </span>
+            </label>
+            <label class="choice-item">
+              <input type="checkbox" id="chk-law-vaccine" checked onchange="updateAssessment()">
+              <span class="choice-text">
+                <strong>定期施打狂犬病與核心疫苗＋體內外驅蟲</strong>
+                <span class="choice-sub">遵守法定防疫規範並落實年度健康檢查</span>
+              </span>
+            </label>
+            <label class="choice-item">
+              <input type="checkbox" id="chk-law-neuter" checked onchange="updateAssessment()">
+              <span class="choice-text">
+                <strong>完成絕育手術責任（或依法申報）</strong>
+                <span class="choice-sub">預防子宮蓄膿、腫瘤並避免非預期繁殖</span>
+              </span>
+            </label>
+            <label class="choice-item">
+              <input type="checkbox" id="chk-know-behavior" onchange="updateAssessment()">
+              <span class="choice-text">
+                <strong>具備處理行為問題的正向引導耐心</strong>
+                <span class="choice-sub">面對亂尿、亂咬家具、吠叫或分離焦慮不打罵，願尋求行為師協助</span>
+              </span>
+            </label>
+            <label class="choice-item">
+              <input type="checkbox" id="chk-know-lifetime" checked onchange="updateAssessment()">
+              <span class="choice-text">
+                <strong>承諾陪伴終老與高齡長照（10–20 年）</strong>
+                <span class="choice-sub">絕不因搬家、結婚、生子或高齡醫療負擔而棄養（違者罰 NT$3萬–15萬元）</span>
+              </span>
+            </label>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- MODULE 2: 3 CRISIS SCENARIO SIMULATIONS -->
+    <section class="module-section" id="mod-2">
+      <div class="section-head">
+        <div class="section-head-text">
+          <span class="kicker">模組 02 · 三大突發情境模擬關卡</span>
+          <h2>面對真實飼養危機，您會如何做出抉擇？</h2>
+          <p class="section-desc">研究顯示「突發醫療、租屋搬遷、行為問題」是飼主最常崩潰或棄養的三大關卡。請為每個情境選擇您的直覺應對方案。</p>
+        </div>
+      </div>
+
+      <div class="scenario-grid" id="scenario-container"></div>
+    </section>
+
+    <!-- MODULE 3: 21 BREEDS MATCHER & ENCYCLOPEDIA -->
+    <section class="module-section" id="mod-3">
+      <div class="section-head">
+        <div class="section-head-text">
+          <span class="kicker">模組 03 · 犬貓 21 品種契合度測驗與圖鑑</span>
+          <h2>生活步調配對與 42 種犬貓好發疾病深度解析</h2>
+          <p class="section-desc">選擇想探索的物種與居住運動條件，即時算出最適合您的前 6 名品種，並可搜尋瀏覽全 21 種狗狗與 21 種貓咪完整照護檔案。</p>
+        </div>
+        <div class="segmented-group" role="group" aria-label="切換犬貓品種圖鑑">
+          <button type="button" class="btn-seg is-active" id="btn-catalog-dog" onclick="switchCatalogSpecies('dog')">狗狗 21 品種</button>
+          <button type="button" class="btn-seg" id="btn-catalog-cat" onclick="switchCatalogSpecies('cat')">貓咪 21 品種</button>
+        </div>
+      </div>
+
+      <!-- Lifestyle Matcher Controls -->
+      <div class="matcher-controls">
+        <div class="field-group">
+          <label class="field-label" for="match-space">居住空間與環境</label>
+          <select id="match-space" class="select-control" onchange="renderBreeds()">
+            <option value="apt" selected>都會公寓／小套房（需考量空間與吠叫安靜度）</option>
+            <option value="house">一般住宅／中等空間</option>
+            <option value="yard">寬敞透天／有足夠活動與跑跳空間</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="match-activity">期望運動與互動強度</label>
+          <select id="match-activity" class="select-control" onchange="renderBreeds()">
+            <option value="low">低運動量（輕鬆散步、居家安靜陪伴）</option>
+            <option value="med" selected>中等活動量（每日固定玩耍或散步 30–60 分）</option>
+            <option value="high">高能量夥伴（熱愛戶外奔跑、爬高與智力挑戰）</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="match-cling">親人黏人度偏好</label>
+          <select id="match-cling" class="select-control" onchange="renderBreeds()">
+            <option value="indep">獨立自主（白天上班能自處，不過度纏人）</option>
+            <option value="balanced" selected>適中親人（喜歡互動但也保有各自空間）</option>
+            <option value="velcro">高度黏人（如影隨形、極高陪伴需求）</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="match-groom">毛髮護理與皮膚耐受度</label>
+          <select id="match-groom" class="select-control" onchange="renderBreeds()">
+            <option value="easy">好整理（短毛省時，少繁瑣梳洗）</option>
+            <option value="moderate" selected>願意每週梳毛 2–3 次與定期清潔</option>
+            <option value="high">可接受每日精細梳毛、美容院或無毛皮膚擦澡</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Search & Category Filter for Full 21 Catalog -->
+      <div class="filter-toolbar">
+        <div class="segmented-group" id="breed-cat-pills" role="group" aria-label="品種體型分類"></div>
+        <div class="field-group" style="min-width:min(280px, 100%);">
+          <label class="field-label" for="breed-search">搜尋品種・特徵・好發疾病</label>
+          <input type="search" id="breed-search" class="input-control" placeholder="例：法鬥、心肌、椎間盤、摺耳..." oninput="renderBreeds()">
+        </div>
+      </div>
+
+      <div class="breed-layout">
+        <div style="display:flex; flex-direction:column; gap:var(--space-md);">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm);">
+            <span class="kicker" id="breed-list-caption">依您的條件排序・顯示符合品種</span>
+            <span class="mono-badge" id="breed-count-badge" style="color:var(--on-surface-variant);">21 / 21 品種</span>
+          </div>
+          <div class="breed-grid" id="breed-grid"></div>
+        </div>
+
+        <aside class="breed-detail-panel" id="breed-detail-panel" aria-live="polite">
+          <!-- Populated dynamically -->
+        </aside>
+      </div>
+    </section>
+
+    <!-- MODULE 4: FOOD SAFETY TRAFFIC LIGHT -->
+    <section class="module-section" id="mod-4">
+      <div class="section-head">
+        <div class="section-head-text">
+          <span class="kicker">模組 04 · 飲食安全與禁忌紅綠燈</span>
+          <h2>狗狗 37 種日常食物紅綠燈 ＆ 貓咪 8 大飲食禁忌</h2>
+          <p class="section-desc">犬貓代謝與消化結構截然不同，人類眼中安全的食材可能是毛孩致命毒藥。餵食前先查閱紅綠燈清單。</p>
+        </div>
+        <div class="segmented-group" role="group" aria-label="切換犬貓飲食安全指南">
+          <button type="button" class="btn-seg is-active" id="btn-food-dog" onclick="switchFoodSpecies('dog')">狗狗 37 種食物紅綠燈</button>
+          <button type="button" class="btn-seg" id="btn-food-cat" onclick="switchFoodSpecies('cat')">貓咪 8 大飲食禁忌</button>
+        </div>
+      </div>
+
+      <div class="callout-box is-alert">
+        <div style="display:flex; align-items:center; gap:var(--space-sm);">
+          <i data-lucide="alert-triangle" width="20" height="20" aria-hidden="true"></i>
+          <strong>誤食危險食物緊急處置守則</strong>
+        </div>
+        <p>若發現毛孩誤食巧克力、葡萄、木醣醇或洋蔥等毒物，請<strong>立即送醫，切勿在家等待觀察</strong>！也<strong>不要自行在家催吐</strong>（不當催吐恐造成食道灼傷或二次傷害）。就醫時務必告訴獸醫：<strong>吃下的食物種類、約略份量、以及吃下的時間</strong>。</p>
+      </div>
+
+      <div class="filter-toolbar" id="food-filter-bar">
+        <div class="segmented-group" id="food-light-pills" role="group" aria-label="紅綠燈篩選">
+          <button type="button" class="btn-seg is-active" onclick="setFoodLight('all')">全部 (37)</button>
+          <button type="button" class="btn-seg" onclick="setFoodLight('red')">紅燈危險 (13)</button>
+          <button type="button" class="btn-seg" onclick="setFoodLight('yellow')">黃燈適量 (9)</button>
+          <button type="button" class="btn-seg" onclick="setFoodLight('green')">綠燈營養 (15)</button>
+        </div>
+        <div class="field-group" style="min-width:min(260px, 100%);">
+          <label class="field-label" for="food-search">搜尋食材名稱或風險關鍵字</label>
+          <input type="search" id="food-search" class="input-control" placeholder="輸入食材如：巧克力、蘋果、牛奶..." oninput="renderFoods()">
+        </div>
+      </div>
+
+      <div class="food-grid" id="food-grid"></div>
+
+      <div class="callout-box" id="cat-nutrition-tips" style="display:none;">
+        <strong>貓咪日常飲食 5 大黃金原則（絕對肉食性動物）</strong>
+        <p>1. <strong>高蛋白低碳水</strong>：以優質動物蛋白為主，避開玉米、小麥等高碳水填充。2. <strong>完整均衡主食</strong>：確認標示 Complete &amp; Balanced 且含足夠牛磺酸與維生素 A。3. <strong>濕食搭配乾食</strong>：提高飲水量預防泌尿道與腎臟病。4. <strong>定時定量（每日 2–3 餐）</strong>並隨時供應乾淨流動飲水。5. <strong>零食不超過每日熱量 10%</strong>，嚴禁調味與人類餐桌食物。</p>
+      </div>
+    </section>
+
+    <!-- MODULE 5: FINAL PERSONALIZED EVALUATION & CHECKLIST -->
+    <section class="module-section" id="mod-5">
+      <div class="section-head">
+        <div class="section-head-text">
+          <span class="kicker">模組 05 · 最終個人化評估結果與改善建議面板</span>
+          <h2>四維度能力雷達圖、個人化改善方案與飼前準備清單</h2>
+          <p class="section-desc">整合您的基礎條件與三大危機演練表現，視覺化檢視弱點項目，並透過可互動勾選與匯出下載的清單逐步完成飼前準備。</p>
+        </div>
+      </div>
+
+      <div class="final-grid">
+        <!-- Left: Radar Chart & Verdict -->
+        <article class="card is-interactive">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm);">
+            <h3>四維度飼育能力雷達圖</h3>
+            <span class="mono-badge" style="color:var(--on-surface-variant);">虛線基準：安全門檻 75 分</span>
+          </div>
+          <div class="chart-box">
+            <canvas id="readiness-radar" aria-label="四維度飼育能力雷達圖" role="img"></canvas>
+          </div>
+          <div class="estimator-box">
+            <div class="est-metric">
+              <span class="mono-badge" style="color:var(--on-surface-variant);">綜合總分</span>
+              <span class="est-val" id="final-total-score">64 / 100</span>
+            </div>
+            <div class="est-metric">
+              <span class="mono-badge" style="color:var(--on-surface-variant);">評估等級</span>
+              <span class="est-val" id="final-tier-label">尚需補強</span>
+            </div>
+            <div class="est-metric">
+              <span class="mono-badge" style="color:var(--on-surface-variant);">已鎖定參考品種</span>
+              <span class="est-val" id="final-pinned-breed">尚未指定</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Right: Personalized Advice & Action Plan -->
+        <article class="card is-interactive">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm);">
+            <h3>弱點診斷與具體實踐行動方案</h3>
+            <span class="tag tag-ochre" id="advice-count-tag">動態生成建議</span>
+          </div>
+          <ul class="advice-list" id="advice-list"></ul>
+        </article>
+      </div>
+
+      <!-- Dynamic Interactive Checklist -->
+      <article class="card is-interactive">
+        <div class="checklist-toolbar">
+          <div style="display:flex; flex-direction:column; gap:var(--space-xs);">
+            <span class="kicker">個人化行動清單 · 自動儲存進度</span>
+            <h3>飼前準備與採購檢核清單（Checklist）</h3>
+            <span class="mono-badge" id="checklist-progress-label" style="color:var(--on-surface-variant);">已完成 0 / 0 項 (0%)</span>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:var(--space-sm); align-items:center;">
+            <button type="button" class="btn btn-primary" onclick="exportReport('txt')">
+              <i data-lucide="download" width="16" height="16" aria-hidden="true"></i>
+              下載完整評估報告 (.txt)
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="exportReport('csv')">
+              <i data-lucide="file-spreadsheet" width="16" height="16" aria-hidden="true"></i>
+              匯出清單表格 (.csv)
+            </button>
+          </div>
+        </div>
+
+        <div class="progress-track">
+          <div class="progress-fill" id="checklist-progress-bar" style="width:0%; background-color:var(--primary);"></div>
+        </div>
+
+        <div class="add-item-row">
+          <div class="field-group" style="flex:1 1 240px;">
+            <label class="field-label" for="custom-check-input">新增自訂準備項目</label>
+            <input type="text" id="custom-check-input" class="input-control" placeholder="例如：預約住家附近 24 小時急診動物醫院健檢...">
+          </div>
+          <button type="button" class="btn btn-secondary" onclick="addCustomChecklistItem()">加入清單</button>
+        </div>
+
+        <div class="inline-toast is-hidden" id="export-feedback" role="status"></div>
+
+        <div class="checklist-groups" id="checklist-groups"></div>
+      </article>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+      <strong>資料來源與參考依據</strong>
+      <p>品種特徵、好發疾病與飲食安全整理自：木入森 Moreson《21種狗狗品種總整理》、《21種貓咪品種總整理》、《狗吃巧克力？狗狗不能吃什麼？精選常見的37種食物》、芭娜娜毛孩良品《貓咪不能吃什麼？8大飲食禁忌＋正確餵食建議》；飼前評估成本、法規與風險整理自農業部動物保護資訊網、臺北市與桃園市政府動物保護處認養評估通則及寵物照護研究報告。</p>
+      <p>免責聲明：本互動工具提供之分數與建議僅供飼養前自我評估與生命教育參考，實際寵物健康、營養處方與法律義務請諮詢執業獸醫師及當地動保主管機關。</p>
+    </footer>
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // 1. GROUNDED DATASETS (Backtick template literals everywhere per Defensive JS)
+    // =========================================================================
+
+    const SCENARIOS = [
+      {
+        id: `sc_medical`,
+        kicker: `情境一 · 突發高額醫療急診`,
+        title: `深夜誤食異物，獸醫估計急診手術費 NT$35,000–$55,000`,
+        desc: `台灣寵物沒有全民健保。週末深夜毛孩誤食玩具零件不斷嘔吐，經 X 光確認腸道阻塞需立刻開腹手術加上 5 天住院，您手邊須立即支付數萬元急診費用。`,
+        options: [
+          {
+            id: `a`,
+            label: `立即動用「緊急醫療預備金」或寵物保險進行手術`,
+            sub: `把握黃金搶救期並安排術後請假照護，不因費用延誤治療。`,
+            status: `good`,
+            delta: { fin: 15, time: 5, env: 0, know: 15 },
+            feedback: `優秀決策：事先建立 NT$3萬–$30萬元的醫療預備金或投保寵物保險，讓您在面對急性重症與無健保高昂手術費時，能第一時間守護毛孩性命。`
+          },
+          {
+            id: `b`,
+            label: `先向親友周轉或刷卡分期應急，事後開始補存醫療基金`,
+            sub: `雖能完成救治，但會讓當月生活現金流大幅吃緊。`,
+            status: `warn`,
+            delta: { fin: 5, time: 0, env: 0, know: 10 },
+            feedback: `過關但有風險：願意積極治療值得肯定，但單靠臨時借貸難以應付動輒數十萬的腫瘤或慢性長照。建議飼養前先存妥至少 NT$3萬–$5萬元專款。`
+          },
+          {
+            id: `c`,
+            label: `費用太高想「先在家觀察幾天」或考慮放棄積極治療`,
+            sub: `期待牠自己吐出來，若費用無法負擔只能忍痛放棄。`,
+            status: `bad`,
+            delta: { fin: -15, time: -5, env: 0, know: -20 },
+            feedback: `高風險警訊：腸道阻塞拖延數日極易導致腸壞死與敗血症死亡，且依動保法飼主負有提供必要醫療照護之責任。建議暫緩飼養直到備妥醫療資金。`
+          }
+        ]
+      },
+      {
+        id: `sc_housing`,
+        kicker: `情境二 · 租屋搬家被房東拒絕`,
+        title: `工作調動需兩週內搬遷，新租屋處房東全面禁止養寵物`,
+        desc: `租屋族最常見的現實考驗：理想地段的房東紛紛拒絕承租給有毛孩的房客，符合寵物友善的物件租金多出 NT$3,000–$5,000 且選擇有限。`,
+        options: [
+          {
+            id: `a`,
+            label: `提高找房預算與通勤距離，鎖定「寵物友善租屋」`,
+            sub: `必要時先安排合格寵物旅館短期過渡，絕不放棄毛孩。`,
+            status: `good`,
+            delta: { fin: 5, time: 5, env: 20, know: 10 },
+            feedback: `穩健應對：願意為毛孩承擔更高找房時間與租金成本，並將寵物友善租約納入長期財務規劃，符合負責任飼主的標準。`
+          },
+          {
+            id: `b`,
+            label: `先找一般禁寵套房「偷養」，被發現再說`,
+            sub: `祈禱毛孩安靜不出聲，避免多花租金。`,
+            status: `warn`,
+            delta: { fin: -5, time: 0, env: -10, know: 0 },
+            feedback: `隱藏危機：偷養一旦被房東或鄰居檢舉，可能面臨沒收押金、限期三日搬離等極大壓力，毛孩也容易因長期被關在隱蔽空間而焦慮。`
+          },
+          {
+            id: `c`,
+            label: `無奈將毛孩送往收容所或帶去公園野放`,
+            sub: `認為是工作逼不得已，只能中斷飼養關係。`,
+            status: `bad`,
+            delta: { fin: -10, time: 0, env: -20, know: -25 },
+            feedback: `嚴重違法警告：依台灣《動物保護法》規定明確禁止棄養動物，違者可處 NT$3萬元至 15萬元罰鍰！若未來居住不穩定，請勿貿然飼養。`
+          }
+        ]
+      },
+      {
+        id: `sc_behavior`,
+        kicker: `情境三 · 行為問題與分離焦慮`,
+        title: `出門上班後毛孩持續吠叫、抓門與啃咬沙發，鄰居貼紙條抗議`,
+        desc: `接回家第三週，您白天離家工作時，毛孩因分離焦慮或精力過剩不停吠叫抓門，已收到社區管委會與房東關切。`,
+        options: [
+          {
+            id: `a`,
+            label: `補足每日運動放電＋益智玩具＋漸進減敏訓練與行為諮詢`,
+            sub: `檢視活動量是否足夠（如哈士奇/柴犬/比熊需求不同），以正向引導改善。`,
+            status: `good`,
+            delta: { fin: 5, time: 20, env: 10, know: 15 },
+            feedback: `正確處理：大多數破壞與吠叫源於精力未消耗或分離焦慮。透過增加散步與益智玩具、錄影觀察與專業行為師諮詢，能從根源改善問題。`
+          },
+          {
+            id: `b`,
+            label: `回家看到沙發被咬就大聲喝斥打罵，並長時間關小籠懲罰`,
+            sub: `想讓毛孩知道做錯事，樹立飼主威嚴。`,
+            status: `warn`,
+            delta: { fin: 0, time: -10, env: -5, know: -15 },
+            feedback: `反效果提醒：動物無法將「數小時前的破壞」與「現在的懲罰」連結，打罵與關籠只會加深恐懼與分離焦慮，讓下次吠叫與破壞更嚴重。`
+          },
+          {
+            id: `c`,
+            label: `直接購買電擊/止吠項圈強制壓制，或考慮退養`,
+            sub: `希望用最省時間的方式立刻讓牠安靜。`,
+            status: `bad`,
+            delta: { fin: 0, time: -15, env: -10, know: -20 },
+            feedback: `不當處置：壓制式道具會造成心理創傷並引發攻擊傾向。若每天無法撥出 1–3 小時陪伴與訓練，建議優先考慮低運動量成犬/獨立貓種，或暫緩飼養。`
+          }
+        ]
+      }
+    ];
+
+    const DOG_BREEDS = [
+      { id:`d1`, name:`吉娃娃`, en:`Chihuahua`, group:`迷你犬 (4kg以下)`, origin:`墨西哥`, height:`15–23 公分`, weight:`1–4 公斤`, life:`15–18 歲`, space:`yard`, activity:`low`, cling:`velcro`, groom:`easy`, aptWarn:true,
+        look:`體型小巧、飽滿圓腦袋、大圓眼與直立耳，分長毛與短毛，毛色多元。`,
+        temper:`生性敏感機警、神經質且微自我中心，遇陌生人易吠叫，但體型小適合陪伴長輩且牽繩無負擔。`,
+        care:`可住小空間但因易吠叫「不建議人口密集公寓大樓」；天生畏寒須保暖，避免與大狗玩耍防受傷，長毛需定期梳理。`,
+        diseases:[`齒齦牙垢齒石問題`,`扁臉呼吸困難（炎熱運動尤甚）`,`膝蓋骨脫臼與四肢易骨折`] },
+      { id:`d2`, name:`博美犬`, en:`Pomeranian`, group:`迷你犬 (4kg以下)`, origin:`德國（波美拉尼亞）`, height:`18–30 公分`, weight:`1–3 公斤`, life:`12–16 歲`, space:`apt`, activity:`low`, cling:`velcro`, groom:`high`,
+        look:`雙層蓬鬆亮麗毛髮、小立耳與貼背尾巴，走起路來像行走小毛球，常見橙紅配白臉標記。`,
+        temper:`活潑好動、聰明好訓練、好奇心強且親和無害；對主人依賴度高，獨處太久易有分離焦慮症。`,
+        care:`運動量不大給予緩和散步即可，須頻繁梳毛並補充 DHA 與優良蛋白護毛，需較多關注陪伴。`,
+        diseases:[`氣管塌陷（嚴重恐致心臟病與肺積水）`,`絨毛打結與皮膚病`,`關節容易脫臼（避過度激烈運動）`] },
+      { id:`d3`, name:`約克夏`, en:`Yorkshire Terrier`, group:`迷你犬 (4kg以下)`, origin:`英國（約克郡）`, height:`22–24 公分`, weight:`2–3 公斤`, life:`12–15 歲`, space:`apt`, activity:`low`, cling:`balanced`, groom:`high`,
+        look:`絲狀長直毛呈現鋼藍（銀藍）配棕色（火紅），氣質優雅小巧。`,
+        temper:`體型雖小但異常勇敢忠誠，地盤支配性高且機警是優良看門犬，個性微固執服從性較低。`,
+        care:`需投入較多精力整理毛髮並定期去美容院，每日需散步或室內玩耍互動。`,
+        diseases:[`視網膜發育不良症（遺傳性恐致失明）`,`皮脂分泌旺盛易皮膚感染`,`倒睫毛刺激眼球`] },
+      { id:`d4`, name:`馬爾濟斯`, en:`Maltese`, group:`迷你犬 (4kg以下)`, origin:`馬爾他共和國`, height:`20–25 公分`, weight:`1–3 公斤`, life:`12–15 歲`, space:`apt`, activity:`low`, cling:`velcro`, groom:`high`,
+        look:`長而豐厚的純白毛髮（偶帶淺褐黃斑）、大圓黑眼與長耳，面孔甜美。`,
+        temper:`性格溫馴乖巧、不怕生且非常親人友善，極適合家庭生活與城市公寓環境（新手友善）。`,
+        care:`食量小但易挑食，須選小顆粒高適口性飼料、避免過度寵溺；細長毛髮須定期清潔保養修剪。`,
+        diseases:[`遺傳性白內障與眼角膜潰傷`,`心臟瓣膜病變`,`髖關節發育不全`,`自身免疫溶血性貧血（IMHA）`] },
+      { id:`d5`, name:`臘腸犬`, en:`Dachshund`, group:`小型犬 (5–10kg)`, origin:`德國`, height:`13–24 公分`, weight:`4–10 公斤`, life:`12–15 歲`, space:`apt`, activity:`med`, cling:`balanced`, groom:`easy`,
+        look:`長窄身軀配四條小短腿與柔軟垂耳，有短毛、長毛、剛毛及迷你/標準型。`,
+        temper:`保有獵犬基因，體力好、嗅覺敏銳又聰明好訓練，對主人溫和忠心且帶點小頑皮。`,
+        care:`別因體型小而低估運動需求，長期關室內體力過剩易焦慮破壞家具；上下樓梯與跳躍須保護脊椎。`,
+        diseases:[`椎間盤疾病（IVDD）與骨刺`,`老年白內障`] },
+      { id:`d6`, name:`迷你貴賓犬`, en:`Miniature Poodle`, group:`小型犬 (5–10kg)`, origin:`德國、法國`, height:`25–28 公分`, weight:`6–10 公斤`, life:`12–14 歲`, space:`apt`, activity:`med`, cling:`velcro`, groom:`high`,
+        look:`波浪捲毛不易掉毛，常見白、黑、杏、灰色，表情靈動。`,
+        temper:`活潑友善對陌生人熱情，智商極高（犬界第二僅次邊境），情緒感知敏銳，新手友善但極需陪伴。`,
+        care:`不建議工作忙碌或常出遠門者飼養；波浪捲毛極易打結需時常梳理，注意垂耳透氣清潔。`,
+        diseases:[`異位性皮膚炎與垂耳耳道感染`,`膝關節及後膝十字韌帶易位`,`遺傳性視網膜破損與失明`] },
+      { id:`d7`, name:`法國鬥牛犬`, en:`French Bulldog`, group:`小型犬 (5–10kg)`, origin:`法國`, height:`24–34 公分`, weight:`8–10 公斤`, life:`10–12 歲`, space:`apt`, activity:`low`, cling:`velcro`, groom:`easy`,
+        look:`短小厚實軀體、短大頭部與皺褶厭世臉、大凸眼配短滑毛（奶油/虎斑/駝色）。`,
+        temper:`極度黏主人且社交化溫馴友好，不建議常獨處，否則容易出現分離焦慮症。`,
+        care:`運動量不大，輕鬆散步即可；極度不耐高溫潮濕，夏季須控溫補水並避免激烈運動防中暑。`,
+        diseases:[`短吻鼻翼狹窄呼吸道問題（夏季易中暑）`,`髖關節發育不良症`,`第三眼瞼腺體脫出（櫻桃眼）`] },
+      { id:`d8`, name:`比熊犬`, en:`Bichon Frise`, group:`小型犬 (5–10kg)`, origin:`西班牙`, height:`23–30 公分`, weight:`3–6 公斤`, life:`12–15 歲`, space:`apt`, activity:`low`, cling:`velcro`, groom:`high`,
+        look:`純白雙層蓬鬆絨毛，全身圓滾如棉花糖，眼睛黑亮。`,
+        temper:`不太會吠叫且親近人、適應力強，非常適合都會區公寓與新手飼主。`,
+        care:`每天需梳毛 1–2 次防打結；夏季抗高溫能力差須做好室溫控管與補水，飲食宜清淡高營養。`,
+        diseases:[`悶熱潮濕皮膚病`,`腸胃脆弱（忌油膩刺激防腸炎）`,`淚腺發達易淚腺炎`] },
+      { id:`d9`, name:`西施犬`, en:`Shih Tzu`, group:`小型犬 (5–10kg)`, origin:`中國`, height:`23–28 公分`, weight:`4–7 公斤`, life:`10–16 歲`, space:`apt`, activity:`low`, cling:`indep`, groom:`moderate`,
+        look:`茂密不捲曲長直毛、體型小巧短四肢且尾巴上翹，常見白、奶油色。`,
+        temper:`性格友好溫順且本身相當獨立，不會過度依賴主人陪伴，非常適合作為家庭或上班族成犬夥伴。`,
+        care:`活潑好動需定期戶外散步或寬敞室內活動；體質易著涼不需太常洗澡（一週至一月一次），常剪短毛好照顧。`,
+        diseases:[`扁平短鼻呼吸道問題（急促與打鼾）`,`眼窩淺易毛髮刺激結膜炎`,`毛髮悶熱皮膚病`] },
+      { id:`d10`, name:`迷你雪納瑞`, en:`Miniature Schnauzer`, group:`小型犬 (5–10kg)`, origin:`德國`, height:`30–36 公分`, weight:`5–9 公斤`, life:`12–15 歲`, space:`apt`, activity:`med`, cling:`balanced`, groom:`moderate`,
+        look:`臉部濃密鬍鬚毛與羽狀眉最具辨識度，硬質雙層毛（白/黑/銀黑/椒鹽灰）。`,
+        temper:`聰明好訓練對飼主極忠心，愛與家人互動，同時保留護衛犬警惕守衛特質。`,
+        care:`需足夠運動防室內焦慮；台灣潮濕氣候約 7–10 天洗一次並徹底吹乾，飲食須極清淡忌骨頭與高脂。`,
+        diseases:[`高脂高鈉飲食易致胰臟炎、膽腎結石`,`骨頭脆弱易骨折`,`牙周病與牙結石`,`潮濕皮膚病`] },
+      { id:`d11`, name:`狐狸犬`, en:`Japanese Spitz`, group:`小型犬 (5–10kg)`, origin:`日本`, height:`30–36 公分`, weight:`6–10 公斤`, life:`12–15 歲`, space:`yard`, activity:`high`, cling:`indep`, groom:`moderate`,
+        look:`尖銳精緻臉龐與立耳神似狐狸，蓬鬆適中長毛（常見白、黑或紅褐）。`,
+        temper:`個性敏感警惕性強，對陌生人不太友善適任警衛犬；精力充沛愛好自由喜歡戶外。`,
+        care:`體力極佳需大量運動玩耍消耗精力，不宜長時間關在室內；蓬鬆毛髮須定期清潔修剪。`,
+        diseases:[`整體體質相當健康少遺傳疾病（重均衡作息與皮膚清潔）`] },
+      { id:`d12`, name:`巴哥犬`, en:`Pug`, group:`小型犬 (5–10kg)`, origin:`中國`, height:`25–28 公分`, weight:`5–10 公斤`, life:`12–15 歲`, space:`apt`, activity:`low`, cling:`balanced`, groom:`easy`,
+        look:`大扁圓臉充滿褶皺、表情委屈憂鬱，摺耳、背上捲尾、短滑毛。`,
+        temper:`外表憂鬱其實樂觀開朗且溫和穩定，對環境與自身乾淨清潔度相當要求。`,
+        care:`每天簡單放風散步即可無須劇烈運動；極度排斥炎熱氣候，夏季須待陰涼處與足量飲水。`,
+        diseases:[`短吻呼吸道症候群（呼吸急促困難、耐力差、極易中暑）`] },
+      { id:`d13`, name:`西高地白梗`, en:`West Highland White Terrier`, group:`小型犬 (5–10kg)`, origin:`英國（蘇格蘭）`, height:`26–28 公分`, weight:`7–9 公斤`, life:`12–15 歲`, space:`house`, activity:`high`, cling:`indep`, groom:`moderate`,
+        look:`純白雙層粗硬外毛配柔軟內毛，小黑鼻與機智黑眸。`,
+        temper:`活潑好動且自主意識強（訓練須耐心），具獵犬本能與強烈領地意識，對陌生人較具攻擊性，家有幼童須留意。`,
+        care:`精力活躍需要日常鍛鍊與益智玩具轉移注意力，避免獨處過久破壞家中物品。`,
+        diseases:[`異位性皮膚炎（好發率極高）`,`白狗搖擺症候群（神經免疫異常）`,`特發性肺纖維化`] },
+      { id:`d14`, name:`柴犬`, en:`Shiba Inu`, group:`中型犬 (註：7–10kg)`, origin:`日本`, height:`35–41 公分`, weight:`7–10 公斤`, life:`12–15 歲`, space:`house`, activity:`high`, cling:`indep`, groom:`moderate`,
+        look:`三角形面孔、尖立耳、捲尾（偏左或右）配短毛（赤/黑/白/胡麻色）。`,
+        temper:`非常獨立但也非常固執，警戒心強並保有獵犬一定攻擊性，非隨意服從類型。`,
+        care:`活動需求大，缺運動易拆家；一年換毛兩次每次長達半年，掉毛極嚴重須勤於整理。`,
+        diseases:[`青光眼、漸進性視網膜萎縮、白內障`,`內分泌失調（甲狀腺低下、腎上腺亢進）`,`遺傳性膝關節錯位（約 7%）`] },
+      { id:`d15`, name:`柯基`, en:`Welsh Corgi`, group:`中型犬 (11–25kg)`, origin:`英國（威爾斯）`, height:`25–30 公分`, weight:`11–14 公斤`, life:`12–15 歲`, space:`house`, activity:`high`, cling:`balanced`, groom:`moderate`,
+        look:`短小粗壯身軀配粗短四肢與大頭立耳，常見黑、白、紅棕三色。`,
+        temper:`聰明忠誠友善愛參與家庭活動，兼具牧羊護衛本能；帶點固執獨立須早期社交服從訓練。`,
+        care:`精力充沛須固定運動避免焦躁；中等被毛有兩次換毛季須定期梳理，並減少跳躍以護脊椎。`,
+        diseases:[`脊椎壓力導致椎間盤突出`,`先天凝血功能不足（手術止血須留意）`] },
+      { id:`d16`, name:`拉不拉多`, en:`Labrador Retriever`, group:`大型犬 (25kg+)`, origin:`英國`, height:`54–57 公分`, weight:`25–34 公斤`, life:`10–12 歲`, space:`yard`, activity:`high`, cling:`velcro`, groom:`easy`,
+        look:`健壯龐大短毛體型配垂耳，毛色為黑、黃或米白。`,
+        temper:`天性溫馴友善、聰明服從性極高，常擔任導盲犬、搜救犬與醫療犬（新手友善但需空間）。`,
+        care:`體力佳運動量大須每日充足放電；極易胖體質且食量大，務必嚴格控制飲食熱量。`,
+        diseases:[`易胖衍生關節炎、心臟病、糖尿病`,`髖關節脫臼與退化性關節炎`,`腫瘤（皮膚瘤、淋巴瘤、血管肉瘤）`] },
+      { id:`d17`, name:`黃金獵犬`, en:`Golden Retriever`, group:`大型犬 (25kg+)`, origin:`英國（蘇格蘭）`, height:`54–61 公分`, weight:`25–34 公斤`, life:`10–13 歲`, space:`yard`, activity:`high`, cling:`velcro`, groom:`high`,
+        look:`淡金至深金色大波浪長毛、垂耳與寬大溫和圓眼，和藹可愛。`,
+        temper:`對人與其他動物極度友善、社交力強不具攻擊性，依附感極強，新手友善。`,
+        care:`精力旺盛需要大量運動與互動；長厚被毛須注意清潔保養與吹乾，並嚴控體重。`,
+        diseases:[`遺傳性心臟病（肥胖會大幅增加風險）`,`厚毛皮膚疾病`,`腫瘤高風險（淋巴瘤、血管肉瘤、脂肪瘤）`] },
+      { id:`d18`, name:`哈士奇`, en:`Siberian Husky`, group:`大型犬 (25kg+)`, origin:`俄羅斯（西伯利亞）`, height:`50–60 公分`, weight:`16–27 公斤`, life:`10–15 歲`, space:`yard`, activity:`high`, cling:`balanced`, groom:`high`,
+        look:`楔形頭高蹺立耳似狼，杏仁眼（藍/褐/綠或異色眼），濃密中長毛。`,
+        temper:`聰明但極富自我意識常特立獨行（二哈），個性溫順友善不具警衛能力。`,
+        care:`雪橇犬運動能力超強，缺乏陪伴與運動＋分離焦慮絕對拆家；寒帶犬極怕熱，台灣夏季須冷氣消暑。`,
+        diseases:[`厚毛悶熱皮膚疾病`,`眼睛葡萄膜炎與白內障`] },
+      { id:`d19`, name:`沙皮犬`, en:`Shar Pei`, group:`大型犬 (25kg+)`, origin:`中國`, height:`44–51 公分`, weight:`16–29 公斤`, life:`9–11 歲`, space:`house`, activity:`med`, cling:`indep`, groom:`moderate`,
+        look:`顯著皺褶皮膚（幼犬尤多）、強健短粗四肢、扁短鼻與小巧蓮花狀耳。`,
+        temper:`忠誠獨立且安靜，對家人友善但對陌生人易激起防衛攻擊意識。`,
+        care:`需適當散步遊戲與非常完整的早期社交化訓練；皺褶皮膚須定期清潔保濕。`,
+        diseases:[`沙皮狗熱症候群（家族遺傳高燒、厭食、關節腫脹）`,`皺褶悶熱皮膚病`] },
+      { id:`d20`, name:`杜賓犬`, en:`Doberman Pinscher`, group:`大型犬 (25kg+)`, origin:`德國`, height:`68–72 公分`, weight:`35–40 公斤`, life:`10–13 歲`, space:`yard`, activity:`high`, cling:`balanced`, groom:`easy`,
+        look:`結實修長體格、窄突頭與直立耳，多為黑底配鮮明紅棕胸標。`,
+        temper:`精力充沛、自信勇敢且警覺性極高，性格冷漠專一，是優秀警衛工作犬。`,
+        care:`除適量運動外，必須接受專業服從訓練與足夠關愛，避免失控威脅他人。`,
+        diseases:[`擴張型心肌病（DCM：倦怠呼吸急促須立刻就醫）`,`髖關節發育不全`] },
+      { id:`d21`, name:`大丹犬`, en:`Great Dane`, group:`大型犬 (25kg+)`, origin:`德國`, height:`71–90 公分`, weight:`50–82 公斤`, life:`8–10 歲`, space:`yard`, activity:`med`, cling:`balanced`, groom:`easy`,
+        look:`方形大頭直立耳、身材極高大莊嚴（斑點、黑白、藍、虎斑等）。`,
+        temper:`被譽為「巨人中的紳士」，對家人與兒童極友好溫和忠誠，但對陌生人仍具警惕。`,
+        care:`需足夠運動但避免過度劇烈傷膝蓋；體型龐大，早期社交與服從訓練不可或缺，醫療與食量預算須極高。`,
+        diseases:[`擴張型心肌病（DCM）`,`髖關節發育不全`] }
+    ];
+
+    const CAT_BREEDS = [
+      { id:`c1`, name:`英國短毛貓`, en:`British Shorthair`, group:`短毛貓`, origin:`英國`, height:`28–36 公分`, weight:`4–8 公斤`, life:`15–20 年`, space:`apt`, activity:`low`, cling:`balanced`, groom:`easy`,
+        look:`渾圓結實敦厚體型、濃密彈性短毛（超過 100 種花色，經典藍色與金銀漸層），圓滾大眼。`,
+        temper:`溫和穩重、成熟後較獨立不過黏，適應力強且耐性極佳，能與小孩其他寵物和平共處（新手友善）。`,
+        care:`低中運動量但食量大極易發胖，須嚴格控食；每週梳毛 2–3 次減少掉毛。`,
+        diseases:[`肥厚性心肌病（HCM）`,`肥胖症`,`牙齒疾病`] },
+      { id:`c2`, name:`美國短毛貓`, en:`American Shorthair`, group:`短毛貓`, origin:`美國`, height:`25–35 公分`, weight:`3–7 公斤`, life:`15–20 年`, space:`apt`, activity:`med`, cling:`balanced`, groom:`easy`,
+        look:`強壯均衡體態，經典銀虎斑（Silver Tabby）極具辨識度，短濃被毛耐氣候。`,
+        temper:`親人不過度黏人，獨立聰明適應力強，保有捕鼠狩獵本能愛追移動玩具（新手友善）。`,
+        care:`每日適度逗貓棒追逐消耗精力防胖，每週梳毛 1–2 次即可。`,
+        diseases:[`肥厚性心肌病（HCM）`,`慢性腎病`,`骨關節疼痛問題`] },
+      { id:`c3`, name:`曼赤肯`, en:`Munchkin`, group:`短腿特殊品種`, origin:`美國`, height:`13–18 公分`, weight:`2–4.5 公斤`, life:`12–15 年`, space:`apt`, activity:`med`, cling:`velcro`, groom:`moderate`,
+        look:`基因突變擁有明顯短腿（臘腸貓），長或短毛皆有，常以後腳站立觀察四周。`,
+        temper:`友善活潑機靈，性格近似狗狗常跟隨主人主動撒嬌，對新環境與訪客友好。`,
+        care:`跳躍能力較弱須準備較低貓跳台、貓隧道滿足探索欲；長毛款須勤梳防打結。`,
+        diseases:[`軟骨發育不全（軟骨發育異常基因）`,`關節問題`,`脊椎疾病`] },
+      { id:`c4`, name:`緬因貓`, en:`Maine Coon`, group:`大型長毛貓`, origin:`美國緬因州`, height:`25–40 公分`, weight:`4–10 公斤`, life:`12–15 年`, space:`yard`, activity:`med`, cling:`balanced`, groom:`high`,
+        look:`世界體型最大家貓之一，厚實骨架與豐厚防水長毛、山貓般耳簷毛與蓬鬆大尾。`,
+        temper:`「溫柔的巨人」，性格溫和友善，聲音輕柔愛呼嚕，聰明可訓練指令甚至外出散步。`,
+        care:`體型大需寬敞空間與大型穩固跳台，高蛋白低碳水飲食，每週梳毛 2–3 次防打結。`,
+        diseases:[`肥厚性心肌病（HCM）`,`脊髓性肌肉萎縮症（SMA）`] },
+      { id:`c5`, name:`布偶貓`, en:`Ragdoll`, group:`大型長毛貓`, origin:`美國`, height:`23–28 公分`, weight:`4.5–9 公斤`, life:`12–15 年`, space:`apt`, activity:`low`, cling:`velcro`, groom:`moderate`,
+        look:`修長大體型、絲滑少底層絨毛的長毛與湛藍眼眸，具重點色、雙色、手套色。`,
+        temper:`抱起時會像布偶般軟綿癱軟，極度依賴黏人、不喜歡長時間獨處（無人在家易焦慮）。`,
+        care:`偏愛安靜室內生活；痛覺反應較鈍容易在不知不覺中受傷，須特別注意居家安全防護，週梳 2–3 次。`,
+        diseases:[`肥厚性心肌病（HCM）`,`多囊性腎臟病（PKD）`,`髖關節發育不良`] },
+      { id:`c6`, name:`暹羅貓`, en:`Siamese`, group:`短毛貓`, origin:`泰國（昔稱暹羅）`, height:`27–31 公分`, weight:`3–7 公斤`, life:`15–20 年`, space:`house`, activity:`high`, cling:`velcro`, groom:`easy`,
+        look:`纖細楔形頭、大直立耳與杏仁藍眼，體溫決定深淺的重點色短毛。`,
+        temper:`極度外向聰明且極愛「聊天」喵喵叫，佔有慾與社交需求極高，無法忍受長時間獨處。`,
+        care:`需高處攀爬跳台與益智解謎餵食器；不適合常不在家的上班族（或考慮兩隻伴），皮膚較敏感用軟梳。`,
+        diseases:[`短鼻呼吸道問題`,`牙結石疾病`,`肥厚性心肌病（HCM）`,`漸進性視網膜萎縮症（PRA）`] },
+      { id:`c7`, name:`波斯貓`, en:`Persian`, group:`長毛貓`, origin:`伊朗（波斯）`, height:`22–30 公分`, weight:`3–6 公斤`, life:`12–17 年`, space:`apt`, activity:`low`, cling:`indep`, groom:`high`,
+        look:`圓潤臉龐、扁短鼻配極濃密豐厚長毛，大圓眼色多元。`,
+        temper:`安靜溫和獨立慵懶，喜歡待在寧靜舒適的窗邊角落，對吵雜或頻繁搬家敏感。`,
+        care:`每天必須梳理長毛防結與定期美容；因鼻短淚痕多須每日擦拭眼周，避免高溫潮濕。`,
+        diseases:[`多囊性腎臟病（PKD）`,`短鼻腔呼吸道問題與流淚眼疾`] },
+      { id:`c8`, name:`蘇格蘭摺耳貓`, en:`Scottish Fold`, group:`摺耳特殊品種`, origin:`蘇格蘭`, height:`15–25 公分`, weight:`3–6 公斤`, life:`9–12 年`, space:`apt`, activity:`low`, cling:`balanced`, groom:`moderate`,
+        look:`向前摺疊的呆萌耳朵、圓潤中等體型（短毛與長毛皆有），常出現「大叔坐」。`,
+        temper:`溫馴親人喜歡安靜陪伴主人，對小孩與寵物友善，不喜過度吵雜環境。`,
+        care:`摺耳結構易積耳垢須定期清耳；需安靜環境與體重控制，切勿過度繁殖摺耳基因（嚴重倫理與疼痛風險）。`,
+        diseases:[`軟骨發育不良症（OCD：導致終身關節疼痛與活動障礙）`,`肥胖問題`] },
+      { id:`c9`, name:`斯芬克斯貓`, en:`Sphynx`, group:`無毛特殊品種`, origin:`加拿大`, height:`24–32 公分`, weight:`3.5–7 公斤`, life:`8–16 年`, space:`apt`, activity:`med`, cling:`velcro`, groom:`high`,
+        look:`幾近無毛如桃皮絨觸感、頭部頸腿帶有皮膚皺褶與超大直立耳。`,
+        temper:`極度親人活潑且好奇愛攀爬，會像狗一樣跟隨主人取暖討抱。`,
+        care:`皮膚分泌油脂無毛吸收，需每週溫水專用洗劑洗澡與清大耳垢；極怕冷冬須穿衣保暖、夏防曬傷。`,
+        diseases:[`肥厚性心肌病（HCM）`,`免疫系統較敏感易黴菌皮膚病`] },
+      { id:`c10`, name:`異國短毛貓`, en:`Exotic Shorthair`, group:`短毛貓`, origin:`美國`, height:`約 25 公分`, weight:`3–6.5 公斤`, life:`8–10 年`, space:`apt`, activity:`low`, cling:`balanced`, groom:`moderate`,
+        look:`短毛版波斯貓，圓臉扁鼻大眼、天鵝絨般濃密短毛，體型矮胖厚實。`,
+        temper:`溫馴安靜親人不拆家，聲音輕柔且獨立適應力強，忙碌飼主不在也能自得其樂。`,
+        care:`運動需求低須防胖；雖短毛仍易掉毛需週梳 2–3 次，扁鼻易淚腺阻塞須定期清眼與臉摺。`,
+        diseases:[`短鼻呼吸道問題（打鼾、急促、熱天中暑）`,`多囊性腎病（PKD）`,`容易發胖`] },
+      { id:`c11`, name:`俄羅斯藍貓`, en:`Russian Blue`, group:`短毛貓`, origin:`俄羅斯`, height:`20–25 公分`, weight:`4.5–7.5 公斤`, life:`15–25 年`, space:`apt`, activity:`med`, cling:`indep`, groom:`easy`,
+        look:`銀灰藍色雙層絨毛在光線下泛金屬光澤，嘴角微揚如天生微笑配祖母綠眼。`,
+        temper:`聰明獨立內向害羞，對陌生人保持距離但對信任家人極專一忠誠，叫聲輕柔安靜。`,
+        care:`喜安靜規律生活不適應吵雜變動；掉毛量相對較少，是較適合對貓毛輕微過敏者的品種。`,
+        diseases:[`肥胖問題`,`尿路結石`] },
+      { id:`c12`, name:`西伯利亞貓`, en:`Siberian`, group:`大型長毛貓`, origin:`俄羅斯`, height:`28–33 公分`, weight:`4–9 公斤`, life:`12–15 年`, space:`house`, activity:`high`, cling:`balanced`, groom:`moderate`,
+        look:`森林貓體格強壯，防水外長毛配厚密底絨毛禦寒，尾巴長蓬鬆。`,
+        temper:`不像一般長毛貓慵懶，反而活潑親人聰明、精力旺盛愛攀爬跳躍，對陌生人不害羞。`,
+        care:`需要足夠跳台與攀爬運動空間及大量互動玩具；長毛比波斯不易打結，每週梳 2–3 次即可。`,
+        diseases:[`肥厚性心肌病（HCM）`,`腎臟病`,`牙齒問題`,`遺傳性貧血`] },
+      { id:`c13`, name:`阿比西尼亞貓`, en:`Abyssinian`, group:`短毛貓`, origin:`衣索比亞`, height:`20–25 公分`, weight:`3.5–7.5 公斤`, life:`12–16 年`, space:`house`, activity:`high`, cling:`balanced`, groom:`easy`,
+        look:`修長結實流線體型，單根毛尖漸層變色（ticked coat）在陽光下具金屬光澤。`,
+        temper:`極度活潑好奇機警，智力極高能聽指令互動，對任何動靜與新事物保持高度熱情。`,
+        care:`務必提供高跳台、攀爬設施與多樣挑戰性互動玩具消耗能量；短毛週梳 1–2 次即可。`,
+        diseases:[`遺傳性貧血（PK 缺乏症）`,`牙齒疾病`] },
+      { id:`c14`, name:`挪威森林貓`, en:`Norwegian Forest Cat`, group:`大型長毛貓`, origin:`挪威`, height:`25–30.5 公分`, weight:`3–9 公斤`, life:`14–16 年`, space:`house`, activity:`high`, cling:`indep`, groom:`moderate`,
+        look:`三角頭筆直鼻樑、大尖耳帶簇毛，厚密防水雙層長毛耐極寒，尾巴威風蓬鬆。`,
+        temper:`外型威嚴實則溫和忠誠且獨立自主，不黏人但愛與家人互動及解決益智遊戲。`,
+        care:`強壯活潑需充足爬高跳台；每週梳毛 2–3 次，換毛季節須加強護理。`,
+        diseases:[`肥厚性心肌病（HCM）`,`糖尿病`,`肝醣儲積症（GSD IV：影響肌肉神經）`] },
+      { id:`c15`, name:`伯曼貓`, en:`Birman`, group:`長毛貓`, origin:`緬甸（法國發展）`, height:`24–30 公分`, weight:`4.5–8 公斤`, life:`12–16 年`, space:`apt`, activity:`low`, cling:`balanced`, groom:`moderate`,
+        look:`優雅重點色柔長毛配湛藍圓眼，最大特徵為四肢腳掌規則的純白「手套」。`,
+        temper:`溫和友善安靜親人，喜歡被擁抱撫摸，對陌生人稍保留但很快適應，極適合多寵家庭。`,
+        care:`長毛需每週梳理 1–2 次（換毛季加強），保留安靜獨立休息空間。`,
+        diseases:[`肥厚性心肌病（HCM）`,`多囊腎病（PKD）`] },
+      { id:`c16`, name:`孟加拉貓`, en:`Bengal`, group:`中大型短毛貓`, origin:`美國（亞洲豹貓混種）`, height:`26–37 公分`, weight:`4–8 公斤`, life:`12–16 年`, space:`yard`, activity:`high`, cling:`balanced`, groom:`easy`,
+        look:`野生非洲豹或雪豹般的斑點或大理石紋短滑毛，肌肉發達流線體型。`,
+        temper:`極度活潑聰明能量爆棚，熱愛探索、學習技巧與複雜智力遊戲，適合極活躍的家庭。`,
+        care:`須大量攀爬運動空間釋放精力；天生對水有吸引力愛玩水，可提供水盆玩具。`,
+        diseases:[`肥厚性心肌病（HCM）`,`遺傳性視網膜病變（PRA）`,`腸胃敏感`] },
+      { id:`c17`, name:`東方短毛貓`, en:`Oriental Shorthair`, group:`短毛貓`, origin:`泰國（暹羅改良）`, height:`20–25 公分`, weight:`2.5–5 公斤`, life:`10–15 年`, space:`house`, activity:`high`, cling:`velcro`, groom:`easy`,
+        look:`細長苗條身軀、楔形頭大直立耳與杏仁綠/金眼，短毛擁有多變單色、虎斑與三花。`,
+        temper:`極度外向好奇且愛交際，會用奇特叫聲與敏捷動作吸引主人注意，適合熱鬧家庭。`,
+        care:`高運動攀爬需求，若無足夠活動量極易焦慮並出現破壞行為。`,
+        diseases:[`肥厚性心肌病（HCM）`,`牙齒問題`,`淋巴癌`] },
+      { id:`c18`, name:`日本短尾貓`, en:`Japanese Bobtail`, group:`短尾特殊品種`, origin:`日本`, height:`20–25 公分`, weight:`3.5–7 公斤`, life:`15–18 年`, space:`house`, activity:`high`, cling:`balanced`, groom:`easy`,
+        look:`遺傳突變形成僅 3–8 公分的捲曲或鈎狀短尾，圓臉大眼四肢修長靈活。`,
+        temper:`活潑好奇友好、高社交性，能與每位家人及犬貓建立關係，聰明愛學技巧。`,
+        care:`運動需求較高，喜歡跳躍攀爬探索新地方與互動追逐遊戲。`,
+        diseases:[`脊椎發育異常（與短尾基因相關）`,`尿路結石`] },
+      { id:`c19`, name:`塞爾凱克捲毛貓`, en:`Selkirk Rex`, group:`捲毛貓`, origin:`美國`, height:`23–31 公分`, weight:`3.5–7 公斤`, life:`10–15 年`, space:`apt`, activity:`low`, cling:`balanced`, groom:`high`,
+        look:`自然基因突變帶來如羊毛般濃密蓬鬆的波浪捲曲毛，圓臉豐滿。`,
+        temper:`溫和友好冷靜隨和，忠誠親人但不過於挑釁活躍，偏好安靜穩定家庭氛圍。`,
+        care:`運動需求較低；但濃密捲毛極易打結，每週須仔細梳理（甚至定期修剪）防糾結。`,
+        diseases:[`多囊性腎病（PKD）`,`皮膚敏感與皮脂分泌較高`] },
+      { id:`c20`, name:`德文捲毛貓`, en:`Devon Rex`, group:`捲毛貓`, origin:`英國`, height:`20–25 公分`, weight:`2.5–5 公斤`, life:`9–15 年`, space:`apt`, activity:`high`, cling:`velcro`, groom:`high`,
+        look:`短而稀疏的燙髮般捲毛、比例誇張的超大耳朵與靈動大眼。`,
+        temper:`精力旺極度黏人，會跟隨主人甚至爬上肩膀，好奇心極高愛翻找物品。`,
+        care:`幾乎不掉毛但皮膚油脂多須定期擦拭皮膚；家中危險物品須收妥，冬天極怕冷須穿衣保暖。`,
+        diseases:[`遺傳性肌肉萎縮（Myopathy：無力震顫）`,`牙齒問題`] },
+      { id:`c21`, name:`柯尼斯捲毛貓`, en:`Cornish Rex`, group:`捲毛貓`, origin:`英國`, height:`28–32 公分`, weight:`2.5–5 公斤`, life:`12–15 年`, space:`house`, activity:`high`, cling:`velcro`, groom:`moderate`,
+        look:`細長修長骨架、短密波浪捲曲柔軟毛髮，大立耳與楔形臉。`,
+        temper:`活潑外向聰明愛學習，對家人與陌生人都友好；不太掉毛，較適合過敏體質飼主。`,
+        care:`運動爬高需求高須設跳台；皮膚較敏感須用專用軟梳與溫和洗浴產品。`,
+        diseases:[`肥厚性心肌病（HCM）`,`耳部感染`] }
+    ];
+
+    const DOG_FOODS = [
+      // Red (13)
+      { light:`red`, name:`巧克力`, tag:`可可鹼劇毒`, desc:`含可可鹼破壞中樞神經，導致心跳劇烈、心臟衰竭與呼吸困難，即使極少量誤食也須立即送醫。` },
+      { light:`red`, name:`蔥、蒜、洋蔥、韭菜（球根植物）`, tag:`溶血性貧血`, desc:`含硫化物／二氧化物，極少量即令紅血球破裂，引發貧血、血尿、上吐下瀉甚至死亡。` },
+      { light:`red`, name:`葡萄與葡萄乾`, tag:`急性腎衰竭`, desc:`毒素位於皮與種子，會引發急性腎衰竭、流口水、嘔吐與癱瘓死亡，絕對不可接觸。` },
+      { light:`red`, name:`夏威夷豆`, tag:`神經肌肉毒性`, desc:`誤食後 12 小時內出現嘔吐、喘氣、高燒、肌肉痙攣與癱瘓，症狀可持續 12–48 小時。` },
+      { light:`red`, name:`生雞蛋`, tag:`消耗維生素H`, desc:`生蛋白含軟白素消耗體內維生素 H（B群），導致掉毛、虛弱與骨骼發育不良，務必煮熟再給。` },
+      { light:`red`, name:`生魚片`, tag:`硫胺酶＆寄生蟲`, desc:`含大量硫胺酶破壞維生素 B1，造成食慾不振、神經失調與癲癇，並有寄生蟲感染風險。` },
+      { light:`red`, name:`帶皮馬鈴薯`, tag:`龍葵鹼毒素`, desc:`馬鈴薯皮含高量龍葵鹼，即使煮熟也無法去除，會導致嘔吐、血壓驟降、昏迷與呼吸麻痺。` },
+      { light:`red`, name:`木醣醇`, tag:`肝衰竭與低血糖`, desc:`常見於無糖口香糖、烘焙糕點與牙膏，誘發大量胰島素造成低血糖、腦損、肝衰竭死亡。` },
+      { light:`red`, name:`酪梨`, tag:`特殊心肺毒素`, desc:`含對犬隻高危特殊毒素，會引起上吐下瀉、呼吸困難與心臟積水，全面禁止。` },
+      { light:`red`, name:`水果種子（蘋果/桃/櫻桃/李/梨/楊桃籽）`, tag:`含氰化物`, desc:`果肉可食，但果核與種子含氰化物等有毒物質，易致暈眩、癲癇、昏迷，務必徹底去籽。` },
+      { light:`red`, name:`動物骨頭（尤指熟骨）`, tag:`刺穿消化道`, desc:`煮熟骨頭咬碎後的尖銳碎片極易刺入喉嚨、割傷或刺穿腸胃道造成內出血危險。` },
+      { light:`red`, name:`酒精飲料與含酒料理`, tag:`酒精中毒`, desc:`一點點酒精即可傷害犬隻腎臟與大腦，引發嘔吐、痙攣、呼吸困難與昏迷死亡。` },
+      { light:`red`, name:`咖啡與茶`, tag:`咖啡因超負荷`, desc:`咖啡因極易超過狗狗負荷，造成心跳過快、全身顫抖、癲癇甚至致命。` },
+
+      // Yellow (9 core + 杏鮑菇 noted)
+      { light:`yellow`, name:`番茄（僅限熟透紅肉）`, tag:`莖葉青果有毒`, desc:`莖葉與未熟青番茄含蕃茄鹼致失調無力；僅可徹底去蒂去葉後給予極少量熟透果肉。` },
+      { light:`yellow`, name:`牛奶與乳製品`, tag:`乳糖不耐風險`, desc:`多數狗狗缺乏乳糖酶喝牛奶易腹瀉；優格、起司等發酵減乳糖品可極少量測試。` },
+      { light:`yellow`, name:`柿子`, tag:`去皮熟肉少量`, desc:`柿皮與過量成熟柿子含生物鹼易致腸胃炎與嘔吐，務必去皮取熟果肉極少量給予。` },
+      { light:`yellow`, name:`鳳梨`, tag:`需鹽水去生物鹼`, desc:`未熟鳳梨含刺激性生物鹼與易敏蛋白，應選熟鳳梨並以淡鹽水浸泡去鹼後少量餵食。` },
+      { light:`yellow`, name:`柑橘類水果（柳丁/橘/柚）`, tag:`剔除皮籽油脂`, desc:`果肉有維生素，但果皮油脂與種子對犬有害易嘔吐腹瀉，須徹底去皮去籽並少量。` },
+      { light:`yellow`, name:`菠菜`, tag:`高草酸結石風險`, desc:`草酸會阻礙鈣吸收並增加腎臟負擔與腎結石風險，僅能偶爾極少量食用。` },
+      { light:`yellow`, name:`肝臟`, tag:`防維生素A中毒`, desc:`美味營養但維生素 A 極高，過量餵食會導致維生素 A 中毒、疼痛跛行、掉牙與肥胖。` },
+      { light:`yellow`, name:`花生（原味無調味）`, tag:`高過敏原食材`, desc:`易引發皮膚泛紅、搔癢、掉毛與打噴嚏，先試 2–3 顆無過敏反應方可偶爾少量（另可留意煮熟無調味杏鮑菇切碎亦須少量，腎病犬需問獸醫）。` },
+      { light:`yellow`, name:`生肉`, tag:`細菌寄生蟲風險`, desc:`ASPCA 不建議餵生肉，主因沙門氏菌與寄生蟲風險，須確保可生食等級或徹底煮熟。` },
+
+      // Green (15)
+      { light:`green`, name:`水煮蛋`, tag:`優質天然蛋白`, desc:`促進食慾與毛髮皮膚健康，但蛋黃膽固醇較高，一週最多 3–4 顆。` },
+      { light:`green`, name:`水煮肉（去皮去肥）`, tag:`良好蛋白質來源`, desc:`除牛肉外建議煮熟最安全，去除肥油與皮可減輕體重與胰臟負擔。` },
+      { light:`green`, name:`南瓜`, tag:`護眼助蠕動`, desc:`富含膳食纖維與維生素幫助排便與護眼，屬澱粉類需控制總熱量。` },
+      { light:`green`, name:`紅蘿蔔`, tag:`纖維＆維生素B/C`, desc:`切小塊搭配肉類食用接受度高，補充抗氧維生素與膳食纖維。` },
+      { light:`green`, name:`花椰菜`, tag:`十字花科護免疫`, desc:`有助強健身體與增強免疫力，建議水煮切小朵搭配肉或熟蛋更均衡。` },
+      { light:`green`, name:`香蕉`, tag:`含鉀助腸胃`, desc:`富含鉀與維生素 B6、C 助腸胃蠕動，可替代市售高熱量狗狗餅乾當獎勵。` },
+      { light:`green`, name:`蘋果（去核去籽）`, tag:`切塊安全營養`, desc:`果肉富含纖維與維生素，給予前務必徹底清淨帶毒果核並切小塊。` },
+      { light:`green`, name:`芭樂（建議去籽）`, tag:`高維生素C`, desc:`維生素 C 與纖維在水果中數一數二，建議挖除硬籽避免消化不良。` },
+      { light:`green`, name:`木瓜（徹底去籽）`, tag:`消化酵素豐富`, desc:`含維生素 A、C、E 與酵素助消化，木瓜籽略帶毒性務必清乾淨。` },
+      { light:`green`, name:`西瓜（去籽適量）`, tag:`夏季補水點心`, desc:`清涼多汁但水分與糖分高，吃太多容易拉肚子，作為消暑點心應適量。` },
+      { light:`green`, name:`芒果（去皮去核）`, tag:`多種維生素`, desc:`富含維生素 A、B6、C、E，果皮易引起過敏須連同果核徹底去除。` },
+      { light:`green`, name:`草莓`, tag:`洗淨防農藥`, desc:`對狗狗相當安全且熱量低，徹底清洗減少農藥殘留後可作健康獎勵。` },
+      { light:`green`, name:`火龍果`, tag:`排便順暢好幫手`, desc:`擁有豐富膳食纖維與酵素幫助腸道蠕動，去皮切塊少量餵食極佳。` },
+      { light:`green`, name:`蓮霧`, tag:`低熱量水果點心`, desc:`對狗狗安全且水分多、熱量低，去蒂後適合作為日常小點心。` },
+      { light:`green`, name:`藍莓`, tag:`抗氧護眼聖品`, desc:`不同於葡萄有致命毒性，藍莓富含維生素 C 與抗氧化物，安心作為訓練獎勵。` }
+    ];
+
+    const CAT_TABOOS = [
+      { light:`red`, name:`1. 洋蔥、蒜頭、韭菜、蔥、生馬鈴薯`, tag:`溶血性貧血＆龍葵素`, desc:`無論生熟，蔥蒜洋蔥含硫化物皆會破壞貓咪紅血球造成溶血性貧血；生馬鈴薯與發芽處含龍葵素會引起中毒。` },
+      { light:`red`, name:`2. 巧克力`, tag:`可可鹼＆咖啡因劇毒`, desc:`可可鹼與咖啡因會引發心跳加速、肌肉顫抖、癲癇甚至死亡；黑巧克力與苦甜巧克力毒性更高。` },
+      { light:`red`, name:`3. 牛奶、起司、冰淇淋`, tag:`乳糖不耐症`, desc:`大多數成貓缺乏分解乳糖的酵素，飲用一般牛奶或乳製品易引起腹瀉、嘔吐與腸胃不適，須選貓專用無乳糖品。` },
+      { light:`red`, name:`4. 葡萄與葡萄乾`, tag:`急性腎衰竭`, desc:`即使極少量葡萄或葡萄乾，都可能引發貓咪致命的急性腎衰竭，必須絕對禁止接觸。` },
+      { light:`red`, name:`5. 生肉、生蛋、生海鮮與加工肉品`, tag:`細菌寄生蟲＆高鹽高脂`, desc:`生食含沙門氏菌、大腸桿菌且生蛋白抑維生素 B；鮪魚等海鮮長期恐致汞中毒與營養不良；火腿香腸培根高鹽高脂傷心血管。` },
+      { light:`red`, name:`6. 堅果類`, tag:`虛弱發燒震顫`, desc:`高油脂且具潛在神經肌肉毒性，貓咪誤食可能導致虛弱、嘔吐、發燒與肢體震顫。` },
+      { light:`red`, name:`7. 狗飼料`, tag:`缺乏牛磺酸致失明`, desc:`貓為絕對肉食性動物，狗飼料蛋白質太低且缺乏必需胺基酸「牛磺酸」與足夠維生素 A，長期食用將致失明與心臟病。` },
+      { light:`red`, name:`8. 含木醣醇的食品`, tag:`低血糖＆肝臟受損`, desc:`常見於無糖口香糖、無糖花生醬、烘焙食品與牙膏；雖貓咪研究較少但貓狗皆應完全避免，恐致低血糖、肝損與痙攣昏迷。` }
+    ];
+
+    const CHECKLIST_TEMPLATES = {
+      env: [
+        { id:`chk_1`, text:`取得房東書面同意與同住家人／室友共識`, for:`all` },
+        { id:`chk_2`, text:`安裝窗戶防墜安全網、陽台鎖扣或玄關防逃門欄`, for:`all` },
+        { id:`chk_3`, text:`收妥電線、藥品、清潔劑、百合/葡萄/巧克力等危險物品`, for:`all` },
+        { id:`chk_4`, text:`規劃安靜避風睡窩區、排泄區與飲水隔離空間`, for:`all` }
+      ],
+      gear: [
+        { id:`chk_5`, text:`準備安全食碗水碗（或流動飲水機）與符合年齡體型的主食`, for:`all` },
+        { id:`chk_6`, text:`購置外出籠、防掙脫胸背帶與牽繩（狗必備）／貓砂盆與貓抓板（貓必備）`, for:`all` },
+        { id:`chk_7`, text:`依品種毛質準備專用梳子、寵物牙刷牙膏與指甲剪`, for:`all` },
+        { id:`chk_8`, text:`準備益智嗅聞墊／逗貓棒等紓壓玩具（對抗分離焦慮）`, for:`all` }
+      ],
+      med: [
+        { id:`chk_9`, text:`開設專用「緊急醫療預備金」帳戶（建議至少 NT$3萬–$5萬+）或評估寵物保險`, for:`all` },
+        { id:`chk_10`, text:`確認住家附近日間與 24 小時急診動物醫院位置及電話`, for:`all` },
+        { id:`chk_11`, text:`預約初次健康檢查、植入晶片辦理寵物登記、狂犬病與核心疫苗`, for:`all` },
+        { id:`chk_12`, text:`規劃每月定期體內外驅蟲行事曆與適齡絕育手術預算（NT$3,000–$10,000）`, for:`all` }
+      ]
+    };
+
+    // =========================================================================
+    // 2. APPLICATION STATE (Synced with notebookAppApi)
+    // =========================================================================
+    let appState = {
+      targetSpecies: `dog`, // dog | cat | both
+      catalogSpecies: `dog`, // dog | cat
+      foodSpecies: `dog`, // dog | cat
+      foodLight: `all`,
+      breedCatFilter: `all`,
+      selectedBreedId: `d8`,
+      pinnedBreedId: ``,
+      assessment: {
+        monthlyBudget: `mid`,
+        initBudget: `mid`,
+        medReserve: `small`,
+        dailyTime: `one2two`,
+        travelPlan: `sitter`,
+        housing: `rent_ok`,
+        envWindow: true,
+        envHazard: false,
+        lawChip: true,
+        lawVaccine: true,
+        lawNeuter: true,
+        knowBehavior: false,
+        knowLifetime: true
+      },
+      scenarios: {
+        sc_medical: ``,
+        sc_housing: ``,
+        sc_behavior: ``
+      },
+      matcher: {
+        space: `apt`,
+        activity: `med`,
+        cling: `balanced`,
+        groom: `moderate`
+      },
+      checklistDone: {},
+      customChecklist: []
+    };
+
+    let radarChartInstance = null;
+    let latestComputed = null;
+
+    // =========================================================================
+    // 3. STATE PERSISTENCE (notebookAppApi)
+    // =========================================================================
+    async function saveState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState(appState);
+        }
+      } catch (e) {
+        // Ignore persistence error gracefully in offline preview
+      }
+    }
+
+    async function loadStateAndInit() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (saved.targetSpecies) appState.targetSpecies = saved.targetSpecies;
+            if (saved.catalogSpecies) appState.catalogSpecies = saved.catalogSpecies;
+            if (saved.foodSpecies) appState.foodSpecies = saved.foodSpecies;
+            if (saved.foodLight) appState.foodLight = saved.foodLight;
+            if (saved.breedCatFilter) appState.breedCatFilter = saved.breedCatFilter;
+            if (saved.selectedBreedId) appState.selectedBreedId = saved.selectedBreedId;
+            if (typeof saved.pinnedBreedId === `string`) appState.pinnedBreedId = saved.pinnedBreedId;
+            if (saved.assessment) appState.assessment = Object.assign({}, appState.assessment, saved.assessment);
+            if (saved.scenarios) appState.scenarios = Object.assign({}, appState.scenarios, saved.scenarios);
+            if (saved.matcher) appState.matcher = Object.assign({}, appState.matcher, saved.matcher);
+            if (saved.checklistDone) appState.checklistDone = Object.assign({}, saved.checklistDone);
+            if (Array.isArray(saved.customChecklist)) appState.customChecklist = saved.customChecklist;
+          }
+        }
+      } catch (e) {
+        // Use defaults
+      }
+
+      syncControlsFromState();
+      renderAll();
+
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    // =========================================================================
+    // 4. DOM SYNC & SCORING ENGINE
+    // =========================================================================
+    function syncControlsFromState() {
+      const a = appState.assessment;
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      const setChk = (id, v) => { const el = document.getElementById(id); if (el) el.checked = !!v; };
+
+      setVal(`sel-monthly-budget`, a.monthlyBudget);
+      setVal(`sel-init-budget`, a.initBudget);
+      setVal(`sel-med-reserve`, a.medReserve);
+      setVal(`sel-daily-time`, a.dailyTime);
+      setVal(`sel-travel-plan`, a.travelPlan);
+      setVal(`sel-housing`, a.housing);
+      setChk(`chk-env-window`, a.envWindow);
+      setChk(`chk-env-hazard`, a.envHazard);
+      setChk(`chk-law-chip`, a.lawChip);
+      setChk(`chk-law-vaccine`, a.lawVaccine);
+      setChk(`chk-law-neuter`, a.lawNeuter);
+      setChk(`chk-know-behavior`, a.knowBehavior);
+      setChk(`chk-know-lifetime`, a.knowLifetime);
+
+      setVal(`match-space`, appState.matcher.space);
+      setVal(`match-activity`, appState.matcher.activity);
+      setVal(`match-cling`, appState.matcher.cling);
+      setVal(`match-groom`, appState.matcher.groom);
+
+      updateSpeciesButtons();
+    }
+
+    function readControlsToState() {
+      const getVal = (id, fb) => { const el = document.getElementById(id); return el ? el.value : fb; };
+      const getChk = (id) => { const el = document.getElementById(id); return el ? el.checked : false; };
+
+      appState.assessment = {
+        monthlyBudget: getVal(`sel-monthly-budget`, `mid`),
+        initBudget: getVal(`sel-init-budget`, `mid`),
+        medReserve: getVal(`sel-med-reserve`, `small`),
+        dailyTime: getVal(`sel-daily-time`, `one2two`),
+        travelPlan: getVal(`sel-travel-plan`, `sitter`),
+        housing: getVal(`sel-housing`, `rent_ok`),
+        envWindow: getChk(`chk-env-window`),
+        envHazard: getChk(`chk-env-hazard`),
+        lawChip: getChk(`chk-law-chip`),
+        lawVaccine: getChk(`chk-law-vaccine`),
+        lawNeuter: getChk(`chk-law-neuter`),
+        knowBehavior: getChk(`chk-know-behavior`),
+        knowLifetime: getChk(`chk-know-lifetime`)
+      };
+    }
+
+    function computeScores() {
+      const a = appState.assessment;
+      const sc = appState.scenarios;
+
+      // Base scores
+      let fin = 0;
+      fin += ({ low: 10, mid: 24, high: 30, ultra: 35 }[a.monthlyBudget] || 20);
+      fin += ({ low: 8, mid: 16, high: 20 }[a.initBudget] || 12);
+      fin += ({ none: 0, small: 12, medium: 28, strong: 35 }[a.medReserve] || 10);
+
+      let time = 0;
+      time += ({ under1: 15, one2two: 42, two3plus: 55 }[a.dailyTime] || 30);
+      time += ({ none: 5, sitter: 22, family: 25 }[a.travelPlan] || 15);
+
+      let env = 0;
+      env += ({ rent_unconfirmed: 8, rent_ok: 36, owned_conflict: 18, owned_ok: 45 }[a.housing] || 20);
+      if (a.envWindow) env += 20;
+      if (a.envHazard) env += 15;
+
+      let know = 0;
+      if (a.lawChip) know += 12;
+      if (a.lawVaccine) know += 12;
+      if (a.lawNeuter) know += 12;
+      if (a.knowBehavior) know += 14;
+      if (a.knowLifetime) know += 15;
+
+      // Apply scenario deltas
+      let completedScenarios = 0;
+      SCENARIOS.forEach((s) => {
+        const chosenId = sc[s.id];
+        if (chosenId) {
+          completedScenarios++;
+          const opt = s.options.find((o) => o.id === chosenId);
+          if (opt) {
+            fin += opt.delta.fin;
+            time += opt.delta.time;
+            env += opt.delta.env;
+            know += opt.delta.know;
+          }
+        } else {
+          // Neutral baseline bonus if unanswered? Keep slight headroom so answering rewards/penalizes clearly
+        }
+      });
+
+      const clamp = (n) => Math.max(0, Math.min(100, Math.round(n)));
+      fin = clamp(fin);
+      time = clamp(time);
+      env = clamp(env);
+      know = clamp(know);
+
+      const total = Math.round((fin + time + env + know) / 4);
+
+      // Estimate first year cost
+      const monthlyNum = ({ low: 1500, mid: 2400, high: 4000, ultra: 5500 }[a.monthlyBudget] || 2400);
+      const initNum = ({ low: 2500, mid: 6500, high: 12000 }[a.initBudget] || 6500);
+      const firstYear = initNum + monthlyNum * 12;
+
+      // Tier determination
+      let tier = `warn`;
+      let tierLabel = `尚需補強`;
+      let tierSummary = `目前具備基本飼養意願，但部分關鍵項目（如緊急醫療預備金或居家防護）尚未達 75 分安全門檻，建議補強後再迎回毛孩。`;
+
+      const criticalBlocker = (a.medReserve === `none` || a.housing === `rent_unconfirmed` || !a.knowLifetime || sc.sc_housing === `c` || sc.sc_medical === `c`);
+      if (total >= 82 && !criticalBlocker && fin >= 70 && time >= 70 && env >= 70 && know >= 70) {
+        tier = `good`;
+        tierLabel = `準備充足・可規劃領養`;
+        tierSummary = `恭喜！您的經濟緩衝、時間陪伴、居家環境與法規責任均達安全門檻，已具備承擔 10–20 年生命夥伴的穩健條件。`;
+      } else if (total < 60 || sc.sc_housing === `c` || sc.sc_medical === `c` || !a.knowLifetime) {
+        tier = `bad`;
+        tierLabel = `建議暫緩飼養`;
+        tierSummary = `現階段在突發醫療資金、租屋共識或行為/不棄養承擔上存在高風險，貿然飼養容易讓雙方陷入困境，建議暫緩並先逐項改善。`;
+      }
+
+      return { fin, time, env, know, total, firstYear, completedScenarios, tier, tierLabel, tierSummary };
+    }
+
+    // =========================================================================
+    // 5. ACTIONS & HANDLERS (Hoisted function declarations)
+    // =========================================================================
+    function jumpToSection(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: `smooth`, block: `start` });
+    }
+
+    function setTargetSpecies(sp) {
+      appState.targetSpecies = sp;
+      if (sp === `dog` || sp === `cat`) {
+        appState.catalogSpecies = sp;
+        appState.foodSpecies = sp;
+        appState.breedCatFilter = `all`;
+        appState.selectedBreedId = sp === `dog` ? `d8` : `c1`;
+      }
+      updateSpeciesButtons();
+      renderAll();
+      saveState();
+    }
+
+    function switchCatalogSpecies(sp) {
+      appState.catalogSpecies = sp;
+      appState.breedCatFilter = `all`;
+      appState.selectedBreedId = sp === `dog` ? `d8` : `c1`;
+      updateSpeciesButtons();
+      renderBreeds();
+      saveState();
+    }
+
+    function switchFoodSpecies(sp) {
+      appState.foodSpecies = sp;
+      updateSpeciesButtons();
+      renderFoods();
+      saveState();
+    }
+
+    function updateSpeciesButtons() {
+      const toggle = (id, active) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle(`is-active`, active);
+      };
+      toggle(`btn-species-dog`, appState.targetSpecies === `dog`);
+      toggle(`btn-species-cat`, appState.targetSpecies === `cat`);
+      toggle(`btn-species-both`, appState.targetSpecies === `both`);
+      toggle(`btn-catalog-dog`, appState.catalogSpecies === `dog`);
+      toggle(`btn-catalog-cat`, appState.catalogSpecies === `cat`);
+      toggle(`btn-food-dog`, appState.foodSpecies === `dog`);
+      toggle(`btn-food-cat`, appState.foodSpecies === `cat`);
+    }
+
+    function updateAssessment() {
+      readControlsToState();
+      renderSummaryAndFinal();
+      renderChoiceActiveStyles();
+      saveState();
+    }
+
+    function chooseScenarioOption(scId, optId) {
+      appState.scenarios[scId] = optId;
+      renderScenarios();
+      renderSummaryAndFinal();
+      saveState();
+    }
+
+    function setBreedCategoryFilter(cat) {
+      appState.breedCatFilter = cat;
+      renderBreeds();
+      saveState();
+    }
+
+    function selectBreed(breedId) {
+      appState.selectedBreedId = breedId;
+      renderBreeds();
+      saveState();
+    }
+
+    function pinBreedForChecklist(breedId) {
+      appState.pinnedBreedId = (appState.pinnedBreedId === breedId) ? `` : breedId;
+      renderBreeds();
+      renderSummaryAndFinal();
+      saveState();
+    }
+
+    function setFoodLight(light) {
+      appState.foodLight = light;
+      renderFoods();
+      saveState();
+    }
+
+    function toggleChecklistItem(itemId) {
+      appState.checklistDone[itemId] = !appState.checklistDone[itemId];
+      renderChecklist();
+      updateProgressStrip();
+      saveState();
+    }
+
+    function addCustomChecklistItem() {
+      const input = document.getElementById(`custom-check-input`);
+      if (!input) return;
+      const val = input.value.trim();
+      if (!val) return;
+      const newId = `custom_` + Date.now();
+      appState.customChecklist.push({ id: newId, text: val });
+      input.value = ``;
+      renderChecklist();
+      saveState();
+    }
+
+    function applyPreset(presetName) {
+      if (presetName === `renter`) {
+        appState.targetSpecies = `cat`;
+        appState.catalogSpecies = `cat`;
+        appState.foodSpecies = `cat`;
+        appState.selectedBreedId = `c2`;
+        appState.assessment = {
+          monthlyBudget: `mid`,
+          initBudget: `mid`,
+          medReserve: `none`,
+          dailyTime: `one2two`,
+          travelPlan: `none`,
+          housing: `rent_unconfirmed`,
+          envWindow: false,
+          envHazard: true,
+          lawChip: true,
+          lawVaccine: true,
+          lawNeuter: true,
+          knowBehavior: true,
+          knowLifetime: true
+        };
+        appState.scenarios = { sc_medical: `b`, sc_housing: `a`, sc_behavior: `a` };
+        appState.matcher = { space: `apt`, activity: `med`, cling: `indep`, groom: `easy` };
+      } else if (presetName === `ready`) {
+        appState.targetSpecies = `dog`;
+        appState.catalogSpecies = `dog`;
+        appState.foodSpecies = `dog`;
+        appState.selectedBreedId = `d8`;
+        appState.pinnedBreedId = `d8`;
+        appState.assessment = {
+          monthlyBudget: `high`,
+          initBudget: `high`,
+          medReserve: `strong`,
+          dailyTime: `two3plus`,
+          travelPlan: `sitter`,
+          housing: `owned_ok`,
+          envWindow: true,
+          envHazard: true,
+          lawChip: true,
+          lawVaccine: true,
+          lawNeuter: true,
+          knowBehavior: true,
+          knowLifetime: true
+        };
+        appState.scenarios = { sc_medical: `a`, sc_housing: `a`, sc_behavior: `a` };
+        appState.matcher = { space: `apt`, activity: `low`, cling: `velcro`, groom: `high` };
+      }
+      syncControlsFromState();
+      renderAll();
+      saveState();
+    }
+
+    function handleResetClick(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.classList.add(`is-armed`);
+        btn.textContent = `再次點擊確認重設`;
+        setTimeout(() => {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.classList.remove(`is-armed`);
+            btn.textContent = `重設評估`;
+          }
+        }, 4000);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.classList.remove(`is-armed`);
+      btn.textContent = `重設評估`;
+
+      appState = {
+        targetSpecies: `dog`,
+        catalogSpecies: `dog`,
+        foodSpecies: `dog`,
+        foodLight: `all`,
+        breedCatFilter: `all`,
+        selectedBreedId: `d8`,
+        pinnedBreedId: ``,
+        assessment: {
+          monthlyBudget: `mid`,
+          initBudget: `mid`,
+          medReserve: `small`,
+          dailyTime: `one2two`,
+          travelPlan: `sitter`,
+          housing: `rent_ok`,
+          envWindow: true,
+          envHazard: false,
+          lawChip: true,
+          lawVaccine: true,
+          lawNeuter: true,
+          knowBehavior: false,
+          knowLifetime: true
+        },
+        scenarios: { sc_medical: ``, sc_housing: ``, sc_behavior: `` },
+        matcher: { space: `apt`, activity: `med`, cling: `balanced`, groom: `moderate` },
+        checklistDone: {},
+        customChecklist: []
+      };
+      syncControlsFromState();
+      renderAll();
+      saveState();
+    }
+
+    // =========================================================================
+    // 6. RENDERING FUNCTIONS
+    // =========================================================================
+    function renderAll() {
+      renderChoiceActiveStyles();
+      renderScenarios();
+      renderBreeds();
+      renderFoods();
+      renderSummaryAndFinal();
+    }
+
+    function renderChoiceActiveStyles() {
+      document.querySelectorAll(`.choice-item`).forEach((label) => {
+        const input = label.querySelector(`input`);
+        if (input) label.classList.toggle(`is-selected`, !!input.checked);
+      });
+    }
+
+    function renderScenarios() {
+      const container = document.getElementById(`scenario-container`);
+      if (!container) return;
+
+      container.innerHTML = SCENARIOS.map((sc) => {
+        const chosenId = appState.scenarios[sc.id];
+        const chosenOpt = sc.options.find((o) => o.id === chosenId);
+
+        const optionsHtml = sc.options.map((opt) => {
+          const isSel = chosenId === opt.id;
+          return `
+            <label class="choice-item ${isSel ? `is-selected` : ``}">
+              <input type="radio" name="${sc.id}" value="${opt.id}" ${isSel ? `checked` : ``} onchange="chooseScenarioOption('${sc.id}', '${opt.id}')">
+              <span class="choice-text">
+                <strong>${opt.label}</strong>
+                <span class="choice-sub">${opt.sub}</span>
+              </span>
+            </label>
+          `;
+        }).join(``);
+
+        let fbHtml = `<div class="scenario-feedback" style="background-color:var(--surface-container); color:var(--on-surface-variant);">請點選上方任一決策選項，檢視後果與對準備度的影響。</div>`;
+        if (chosenOpt) {
+          const cls = chosenOpt.status === `good` ? `is-good` : (chosenOpt.status === `warn` ? `is-warn` : `is-bad`);
+          fbHtml = `<div class="scenario-feedback ${cls}"><strong>模擬回饋：</strong><span>${chosenOpt.feedback}</span></div>`;
+        }
+
+        return `
+          <article class="card is-interactive">
+            <span class="kicker">${sc.kicker}</span>
+            <h3>${sc.title}</h3>
+            <p style="color:var(--on-surface-variant); font-size:0.9375rem;">${sc.desc}</p>
+            <div class="choice-list">${optionsHtml}</div>
+            ${fbHtml}
+          </article>
+        `;
+      }).join(``);
+    }
+
+    function computeBreedMatch(b, matcher) {
+      let score = 55;
+      if (b.space === matcher.space) score += 15;
+      else if (matcher.space === `yard`) score += 10;
+      else if (matcher.space === `house` && b.space === `apt`) score += 10;
+      else if (matcher.space === `apt` && b.space === `yard`) score -= 22;
+
+      if (b.activity === matcher.activity) score += 12;
+      else if (Math.abs([`low`,`med`,`high`].indexOf(b.activity) - [`low`,`med`,`high`].indexOf(matcher.activity)) === 1) score += 4;
+      else score -= 12;
+
+      if (b.cling === matcher.cling) score += 10;
+      else if (b.cling === `balanced` || matcher.cling === `balanced`) score += 4;
+      else score -= 8;
+
+      if (b.groom === matcher.groom) score += 8;
+      else if (matcher.groom === `high`) score += 6;
+      else if (matcher.groom === `easy` && b.groom === `high`) score -= 12;
+
+      if (b.aptWarn && matcher.space === `apt`) score -= 18;
+      return Math.max(25, Math.min(99, score));
+    }
+
+    function renderBreeds() {
+      const mSpace = document.getElementById(`match-space`);
+      const mAct = document.getElementById(`match-activity`);
+      const mCling = document.getElementById(`match-cling`);
+      const mGroom = document.getElementById(`match-groom`);
+      if (mSpace && mAct && mCling && mGroom) {
+        appState.matcher = {
+          space: mSpace.value,
+          activity: mAct.value,
+          cling: mCling.value,
+          groom: mGroom.value
+        };
+      }
+
+      const isDog = appState.catalogSpecies === `dog`;
+      const dataset = isDog ? DOG_BREEDS : CAT_BREEDS;
+
+      // Render category pills
+      const pillBox = document.getElementById(`breed-cat-pills`);
+      if (pillBox) {
+        const cats = isDog
+          ? [`all`, `迷你犬 (4kg以下)`, `小型犬 (5–10kg)`, `中型犬`, `大型犬 (25kg+)`]
+          : [`all`, `短毛貓`, `長毛貓`, `特殊品種`];
+        const labels = {
+          all: `全部 (21)`
+        };
+        pillBox.innerHTML = cats.map((c) => {
+          const active = appState.breedCatFilter === c;
+          const lbl = labels[c] || c;
+          return `<button type="button" class="btn-seg ${active ? `is-active` : ``}" onclick="setBreedCategoryFilter('${c}')">${lbl}</button>`;
+        }).join(``);
+      }
+
+      const query = (document.getElementById(`breed-search`)?.value || ``).trim().toLowerCase();
+
+      const scored = dataset.map((b) => Object.assign({}, b, { matchScore: computeBreedMatch(b, appState.matcher) }));
+
+      const filtered = scored.filter((b) => {
+        if (appState.breedCatFilter !== `all`) {
+          if (appState.breedCatFilter === `中型犬` && !b.group.includes(`中型犬`)) return false;
+          else if (appState.breedCatFilter === `特殊品種` && !b.group.includes(`特殊`)) return false;
+          else if (appState.breedCatFilter === `長毛貓` && !b.group.includes(`長毛貓`)) return false;
+          else if (appState.breedCatFilter === `短毛貓` && !b.group.includes(`短毛貓`)) return false;
+          else if (appState.breedCatFilter !== `中型犬` && appState.breedCatFilter !== `特殊品種` && appState.breedCatFilter !== `長毛貓` && appState.breedCatFilter !== `短毛貓` && b.group !== appState.breedCatFilter) return false;
+        }
+        if (query) {
+          const hay = `${b.name} ${b.en} ${b.origin} ${b.look} ${b.temper} ${b.diseases.join(` `)}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      }).sort((a, b) => b.matchScore - a.matchScore);
+
+      const countBadge = document.getElementById(`breed-count-badge`);
+      if (countBadge) countBadge.textContent = `顯示 ${filtered.length} / 21 品種`;
+
+      const grid = document.getElementById(`breed-grid`);
+      if (grid) {
+        if (filtered.length === 0) {
+          grid.innerHTML = `<div class="card" style="grid-column:1/-1;"><p>找不到符合「${query}」的品種，請嘗試清除關鍵字或切換全部分類。</p></div>`;
+        } else {
+          grid.innerHTML = filtered.map((b, idx) => {
+            const isSel = b.id === appState.selectedBreedId;
+            const matchTagCls = b.matchScore >= 80 ? `tag-leaf` : (b.matchScore >= 65 ? `tag-ochre` : `tag-stone`);
+            const topMark = idx < 3 && !query && appState.breedCatFilter === `all` ? `TOP ${idx + 1} · ` : ``;
+            return `
+              <button type="button" class="breed-card ${isSel ? `is-active` : ``}" onclick="selectBreed('${b.id}')">
+                <div class="breed-card-top">
+                  <div>
+                    <strong style="font-size:1.05rem;">${b.name}</strong>
+                    <div class="breed-meta">${b.en}</div>
+                  </div>
+                  <span class="tag ${matchTagCls} mono-badge">${topMark}${b.matchScore}% 契合</span>
+                </div>
+                <div class="tag-row">
+                  <span class="tag tag-stone">${b.group}</span>
+                  <span class="tag tag-stone">${b.weight}</span>
+                </div>
+                <div class="tag-row">
+                  <span class="tag tag-danger">好發：${b.diseases[0]}</span>
+                </div>
+              </button>
+            `;
+          }).join(``);
+        }
+      }
+
+      // Render Selected Detail Panel
+      const selected = scored.find((b) => b.id === appState.selectedBreedId) || filtered[0] || scored[0];
+      const detail = document.getElementById(`breed-detail-panel`);
+      if (detail && selected) {
+        appState.selectedBreedId = selected.id;
+        const isPinned = appState.pinnedBreedId === selected.id;
+        const diseaseItems = selected.diseases.map((d) => `<li>${d}</li>`).join(``);
+        const mapSpace = { apt: `公寓友善`, house: `一般住宅`, yard: `需較大活動空間` };
+        const mapAct = { low: `低活動量`, med: `中等運動`, high: `高能量需求` };
+        const mapCling = { indep: `偏獨立`, balanced: `適中親人`, velcro: `極度黏人` };
+
+        detail.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:var(--space-sm); flex-wrap:wrap;">
+            <div>
+              <span class="kicker">品種深度照護檔案</span>
+              <h2>${selected.name}（${selected.en}）</h2>
+            </div>
+            <span class="tag tag-leaf mono-badge">契合度 ${selected.matchScore}%</span>
+          </div>
+
+          <div class="tag-row">
+            <span class="tag tag-ochre">${selected.group}</span>
+            <span class="tag tag-stone">${mapSpace[selected.space]}</span>
+            <span class="tag tag-stone">${mapAct[selected.activity]}</span>
+            <span class="tag tag-stone">${mapCling[selected.cling]}</span>
+          </div>
+
+          <div class="spec-grid">
+            <div class="spec-cell"><span class="spec-k">原產地</span><span class="spec-v">${selected.origin}</span></div>
+            <div class="spec-cell"><span class="spec-k">平均壽命</span><span class="spec-v">${selected.life}</span></div>
+            <div class="spec-cell"><span class="spec-k">參考身高</span><span class="spec-v">${selected.height}</span></div>
+            <div class="spec-cell"><span class="spec-k">參考體重</span><span class="spec-v">${selected.weight}</span></div>
+          </div>
+
+          <div>
+            <strong>外貌特徵</strong>
+            <p style="color:var(--on-surface-variant);">${selected.look}</p>
+          </div>
+          <div>
+            <strong>個性習性</strong>
+            <p style="color:var(--on-surface-variant);">${selected.temper}</p>
+          </div>
+          <div>
+            <strong>生活照護需求</strong>
+            <p style="color:var(--on-surface-variant);">${selected.care}</p>
+          </div>
+          <div class="callout-box is-alert" style="padding:var(--space-md);">
+            <strong>好發疾病與遺傳警訊</strong>
+            <ul style="margin:0; padding-left:1.25rem;">${diseaseItems}</ul>
+          </div>
+
+          <button type="button" class="btn ${isPinned ? `btn-secondary` : `btn-primary`}" onclick="pinBreedForChecklist('${selected.id}')">
+            ${isPinned ? `已加入評估清單（點擊取消鎖定）` : `設為我的目標品種（自動加入專屬準備清單）`}
+          </button>
+        `;
+      }
+    }
+
+    function renderFoods() {
+      const isDog = appState.foodSpecies === `dog`;
+      const filterBar = document.getElementById(`food-filter-bar`);
+      const lightPills = document.getElementById(`food-light-pills`);
+      const catTips = document.getElementById(`cat-nutrition-tips`);
+      const grid = document.getElementById(`food-grid`);
+      if (!grid) return;
+
+      if (lightPills) {
+        lightPills.style.display = isDog ? `inline-flex` : `none`;
+        if (isDog) {
+          const lights = [
+            { id:`all`, lbl:`全部 (37)` },
+            { id:`red`, lbl:`紅燈危險 (13)` },
+            { id:`yellow`, lbl:`黃燈適量 (9)` },
+            { id:`green`, lbl:`綠燈營養 (15)` }
+          ];
+          lightPills.innerHTML = lights.map((l) => `
+            <button type="button" class="btn-seg ${appState.foodLight === l.id ? `is-active` : ``}" onclick="setFoodLight('${l.id}')">${l.lbl}</button>
+          `).join(``);
+        }
+      }
+      if (catTips) catTips.style.display = isDog ? `none` : `flex`;
+      if (filterBar) filterBar.style.display = `flex`;
+
+      const query = (document.getElementById(`food-search`)?.value || ``).trim().toLowerCase();
+      const sourceList = isDog ? DOG_FOODS : CAT_TABOOS;
+
+      const filtered = sourceList.filter((item) => {
+        if (isDog && appState.foodLight !== `all` && item.light !== appState.foodLight) return false;
+        if (query) {
+          const hay = `${item.name} ${item.tag} ${item.desc}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="card" style="grid-column:1/-1;"><p>找不到符合「${query}」的食物項目。</p></div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((item) => {
+        const cls = item.light === `red` ? `is-red` : (item.light === `yellow` ? `is-yellow` : `is-green`);
+        const tagCls = item.light === `red` ? `tag-danger` : (item.light === `yellow` ? `tag-warn` : `tag-leaf`);
+        const lightTxt = item.light === `red` ? `紅燈禁食` : (item.light === `yellow` ? `黃燈嚴控` : `綠燈營養`);
+        return `
+          <article class="food-card ${cls}">
+            <div class="food-head">
+              <strong>${item.name}</strong>
+              <span class="tag ${tagCls}">${lightTxt} · ${item.tag}</span>
+            </div>
+            <p style="color:var(--on-surface-variant); font-size:0.9375rem;">${item.desc}</p>
+          </article>
+        `;
+      }).join(``);
+    }
+
+    function renderSummaryAndFinal() {
+      const res = computeScores();
+      latestComputed = res;
+
+      const setText = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+      const spNames = { dog: `狗狗`, cat: `貓咪`, both: `狗狗 ＆ 貓咪` };
+      setText(`top-species-label`, `目標物種：${spNames[appState.targetSpecies]}`);
+      setText(`top-total-score`, `${res.total}`);
+      setText(`top-tier-badge`, res.tierLabel);
+      setText(`top-tier-summary`, res.tierSummary);
+
+      const badge = document.getElementById(`top-tier-badge`);
+      if (badge) {
+        badge.className = `tag ` + (res.tier === `good` ? `tag-leaf` : (res.tier === `warn` ? `tag-ochre` : `tag-danger`));
+      }
+
+      // Dimension bars
+      const updateDim = (key, val) => {
+        setText(`dim-val-${key}`, `${val}`);
+        const bar = document.getElementById(`dim-bar-${key}`);
+        if (bar) bar.style.width = `${val}%`;
+      };
+      updateDim(`fin`, res.fin);
+      updateDim(`time`, res.time);
+      updateDim(`env`, res.env);
+      updateDim(`know`, res.know);
+
+      setText(`est-first-year`, `NT$${res.firstYear.toLocaleString()}`);
+      const rStatus = document.getElementById(`est-reserve-status`);
+      if (rStatus) {
+        const mapR = { none:`高風險・缺預備金`, small:`低水位・待補足`, medium:`達標・具緩衝`, strong:`充足・雙重保障` };
+        rStatus.textContent = mapR[appState.assessment.medReserve] || `待評估`;
+      }
+
+      // Final Verdict Panel
+      setText(`final-total-score`, `${res.total} / 100`);
+      setText(`final-tier-label`, res.tierLabel);
+
+      const allBreeds = DOG_BREEDS.concat(CAT_BREEDS);
+      const pinned = allBreeds.find((b) => b.id === appState.pinnedBreedId);
+      setText(`final-pinned-breed`, pinned ? pinned.name : `尚未指定`);
+
+      renderRadarChart(res);
+      renderPersonalizedAdvice(res, pinned);
+      renderChecklist(pinned);
+      updateProgressStrip(res);
+    }
+
+    function renderRadarChart(res) {
+      const canvas = document.getElementById(`readiness-radar`);
+      if (!canvas || typeof Chart === `undefined`) return;
+
+      const styles = getComputedStyle(document.documentElement);
+      const cPrimary = styles.getPropertyValue(`--data-1`).trim();
+      const cPrimaryFill = styles.getPropertyValue(`--data-1-fill`).trim();
+      const cOchre = styles.getPropertyValue(`--data-2`).trim();
+      const cInk = styles.getPropertyValue(`--on-surface`).trim();
+      const cGrid = styles.getPropertyValue(`--outline-variant`).trim();
+
+      const dataUser = [res.fin, res.time, res.env, res.know];
+      const dataBench = [75, 75, 75, 75];
+
+      if (radarChartInstance) {
+        radarChartInstance.data.labels = [`經濟能力 (${res.fin})`, `時間投入 (${res.time})`, `環境安全 (${res.env})`, `照護法規 (${res.know})`];
+        radarChartInstance.data.datasets[0].data = dataUser;
+        radarChartInstance.update();
+        return;
+      }
+
+      radarChartInstance = new Chart(canvas.getContext(`2d`), {
+        type: `radar`,
+        data: {
+          labels: [`經濟能力 (${res.fin})`, `時間投入 (${res.time})`, `環境安全 (${res.env})`, `照護法規 (${res.know})`],
+          datasets: [
+            {
+              label: `您的準備度`,
+              data: dataUser,
+              fill: true,
+              backgroundColor: cPrimaryFill,
+              borderColor: cPrimary,
+              pointBackgroundColor: cPrimary,
+              borderWidth: 2.5
+            },
+            {
+              label: `建議安全門檻 (75分)`,
+              data: dataBench,
+              fill: false,
+              borderColor: cOchre,
+              borderDash: [6, 4],
+              pointRadius: 2,
+              borderWidth: 1.5
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            r: {
+              min: 0,
+              max: 100,
+              ticks: { stepSize: 25, backdropColor: `transparent`, color: cInk },
+              grid: { color: cGrid },
+              angleLines: { color: cGrid },
+              pointLabels: { color: cInk, font: { size: 12, weight: `700` } }
+            }
+          },
+          plugins: {
+            legend: { position: `bottom`, labels: { color: cInk, usePointStyle: true } }
+          }
+        }
+      });
+    }
+
+    function renderPersonalizedAdvice(res, pinnedBreed) {
+      const list = document.getElementById(`advice-list`);
+      const countTag = document.getElementById(`advice-count-tag`);
+      if (!list) return;
+
+      const items = [];
+      const a = appState.assessment;
+      const sc = appState.scenarios;
+
+      if (a.medReserve === `none` || a.medReserve === `small` || sc.sc_medical === `c`) {
+        items.push({
+          priority: `high`,
+          title: `補足「緊急醫療預備金」至 NT$3萬–$5萬以上`,
+          desc: `台灣動物醫療無健保，吞異物手術或住院單次即可能花費 3–5 萬元以上（重症可達 30 萬）。建議開設專用醫療儲蓄帳戶或比較寵物保險方案後再迎接毛孩。`
+        });
+      }
+      if (a.housing === `rent_unconfirmed` || a.housing === `owned_conflict` || sc.sc_housing === `c`) {
+        items.push({
+          priority: `high`,
+          title: `務必取得「房東書面同意」與「全體同住者共識」`,
+          desc: `租約衝突或家人過敏反對是台灣最常見的棄養導火線，依《動物保護法》棄養可處 NT$3萬–15萬元罰鍰。未確認前切勿隱瞞偷養。`
+        });
+      }
+      if (!a.envWindow || !a.envHazard) {
+        items.push({
+          priority: `med`,
+          title: `落實門窗防墜與居家防誤食收納`,
+          desc: `接毛孩回家前必須安裝窗戶防墜安全網（尤指高樓層貓咪）與玄關防衝出門欄，並將電線、藥品、清潔劑與葡萄巧克力等毒物鎖入櫃中。`
+        });
+      }
+      if (a.dailyTime === `under1` || a.travelPlan === `none` || sc.sc_behavior !== `a`) {
+        items.push({
+          priority: `med`,
+          title: `建立每日 1–3 小時陪伴排程與遠行托育備案`,
+          desc: `面對吠叫、分離焦慮與拆家須透過足夠放電、益智玩具與正向訓練改善，嚴禁打罵懲罰；同時須預先找好合格寵物旅館或到府保母。`
+        });
+      }
+      if (!a.lawChip || !a.lawVaccine || !a.lawNeuter || !a.knowLifetime) {
+        items.push({
+          priority: `high`,
+          title: `補齊《動物保護法》法定責任與 10–20 年終養承諾`,
+          desc: `依法須辦理寵物登記（植入晶片）、定期施打狂犬病疫苗及完成絕育，並預留高齡慢性病長照預算。`
+        });
+      }
+      if (pinnedBreed) {
+        items.push({
+          priority: `med`,
+          title: `目標品種【${pinnedBreed.name}】專屬預防照護提醒`,
+          desc: `此品種好發「${pinnedBreed.diseases.join(`、`) }」，請提前準備對應照護預算與環境調整（${pinnedBreed.care}）。`
+        });
+      }
+      if (items.length === 0) {
+        items.push({
+          priority: `ok`,
+          title: `四維度均已達標！建議進行「領養機構實地互動或成犬評估」`,
+          desc: `您的各項條件非常穩健！若白天需上班，也可考慮個性穩定、作息已定型的成犬或成貓，並按下方準備清單完成最後檢核。`
+        });
+      }
+
+      if (countTag) countTag.textContent = `${items.length} 項專屬建議`;
+      list.innerHTML = items.map((it) => {
+        const cls = it.priority === `high` ? `is-priority-high` : (it.priority === `ok` ? `is-ok` : ``);
+        return `
+          <li class="advice-item ${cls}">
+            <strong>${it.title}</strong>
+            <span style="color:var(--on-surface-variant); font-size:0.9375rem;">${it.desc}</span>
+          </li>
+        `;
+      }).join(``);
+    }
+
+    function buildChecklistData(pinnedBreed) {
+      const groups = [
+        { key: `env`, title: `居家環境與安全防護`, items: [...CHECKLIST_TEMPLATES.env] },
+        { key: `gear`, title: `基礎生活與互動用品`, items: [...CHECKLIST_TEMPLATES.gear] },
+        { key: `med`, title: `醫療儲備與法規責任`, items: [...CHECKLIST_TEMPLATES.med] }
+      ];
+
+      // Add dynamic species & breed-specific items
+      const dynamicItems = [];
+      if (appState.targetSpecies === `cat` || appState.targetSpecies === `both`) {
+        dynamicItems.push({ id:`dyn_cat_wet`, text:`購買高蛋白低碳水主食罐搭配乾糧，強化貓咪每日飲水量` });
+      }
+      if (appState.targetSpecies === `dog` || appState.targetSpecies === `both`) {
+        dynamicItems.push({ id:`dyn_dog_walk`, text:`排定每日 1–2 次戶外散步與社交訓練時段，準備撿便袋` });
+      }
+      if (pinnedBreed) {
+        dynamicItems.push({ id:`dyn_breed_med`, text:`針對【${pinnedBreed.name}】好發「${pinnedBreed.diseases[0]}」，預先向獸醫諮詢健檢重點` });
+        if (pinnedBreed.groom === `high`) {
+          dynamicItems.push({ id:`dyn_breed_groom`, text:`為【${pinnedBreed.name}】購買專業針梳/排梳並預約美容或皮膚清潔護理` });
+        }
+        if (pinnedBreed.diseases.join(``).match(/椎間盤|關節|軟骨/)) {
+          dynamicItems.push({ id:`dyn_breed_ramp`, text:`舖設防滑地墊並準備寵物斜坡／低矮跳台，減少跳躍傷害脊椎與關節` });
+        }
+        if (pinnedBreed.diseases.join(``).match(/中暑|呼吸|怕熱/)) {
+          dynamicItems.push({ id:`dyn_breed_cool`, text:`準備夏季冷氣恆溫與涼感墊，避開正午高溫外出防短吻呼吸中暑` });
+        }
+      }
+      appState.customChecklist.forEach((c) => dynamicItems.push(c));
+
+      if (dynamicItems.length > 0) {
+        groups.push({ key: `custom`, title: `物種專屬與自訂待辦`, items: dynamicItems });
+      }
+      return groups;
+    }
+
+    function renderChecklist(pinnedArg) {
+      const allBreeds = DOG_BREEDS.concat(CAT_BREEDS);
+      const pinned = pinnedArg !== undefined ? pinnedArg : allBreeds.find((b) => b.id === appState.pinnedBreedId);
+      const groups = buildChecklistData(pinned);
+
+      let totalCount = 0;
+      let doneCount = 0;
+
+      const html = groups.map((g) => {
+        const rows = g.items.map((item) => {
+          totalCount++;
+          const checked = !!appState.checklistDone[item.id];
+          if (checked) doneCount++;
+          return `
+            <label class="check-row ${checked ? `is-done` : ``}">
+              <input type="checkbox" ${checked ? `checked` : ``} onchange="toggleChecklistItem('${item.id}')">
+              <span class="check-title">${item.text}</span>
+            </label>
+          `;
+        }).join(``);
+
+        return `
+          <div style="background-color:var(--background); padding:var(--space-md); border-radius:var(--rounded); border:var(--border-soft);">
+            <h4 style="margin-bottom:var(--space-sm); color:var(--primary);">${g.title}</h4>
+            <div>${rows}</div>
+          </div>
+        `;
+      }).join(``);
+
+      const box = document.getElementById(`checklist-groups`);
+      if (box) box.innerHTML = html;
+
+      const pct = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
+      const lbl = document.getElementById(`checklist-progress-label`);
+      if (lbl) lbl.textContent = `已完成 ${doneCount} / ${totalCount} 項 (${pct}%)`;
+      const bar = document.getElementById(`checklist-progress-bar`);
+      if (bar) bar.style.width = `${pct}%`;
+    }
+
+    function updateProgressStrip(resArg) {
+      const res = resArg || computeScores();
+      let doneModules = 1; // Module 1 always active
+      if (res.completedScenarios === 3) doneModules++;
+      if (appState.pinnedBreedId) doneModules++;
+      if (Object.values(appState.checklistDone).some(Boolean)) doneModules++;
+      if (res.total >= 60) doneModules++;
+
+      const txt = document.getElementById(`strip-progress-text`);
+      if (txt) txt.textContent = `已完成 ${doneModules} / 5 模組檢核`;
+
+      const setStepClass = (id, state) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.remove(`is-prep`, `is-peak`);
+        if (state) el.classList.add(state);
+      };
+      setStepClass(`nav-step-1`, `is-peak`);
+      setStepClass(`nav-step-2`, res.completedScenarios === 3 ? `is-peak` : (res.completedScenarios > 0 ? `is-prep` : ``));
+      setStepClass(`nav-step-3`, appState.pinnedBreedId ? `is-peak` : `is-prep`);
+      setStepClass(`nav-step-4`, `is-prep`);
+      setStepClass(`nav-step-5`, res.tier === `good` ? `is-peak` : `is-prep`);
+    }
+
+    // =========================================================================
+    // 7. EXPORT REPORT & CHECKLIST
+    // =========================================================================
+    function exportReport(format) {
+      const res = latestComputed || computeScores();
+      const allBreeds = DOG_BREEDS.concat(CAT_BREEDS);
+      const pinned = allBreeds.find((b) => b.id === appState.pinnedBreedId);
+      const groups = buildChecklistData(pinned);
+
+      const toast = document.getElementById(`export-feedback`);
+      const showToast = (msg) => {
+        if (!toast) return;
+        toast.textContent = msg;
+        toast.classList.remove(`is-hidden`);
+        setTimeout(() => { toast.classList.add(`is-hidden`); }, 4000);
+      };
+
+      if (format === `csv`) {
+        const lines = [`分類,準備項目,完成狀態`];
+        groups.forEach((g) => {
+          g.items.forEach((it) => {
+            const st = appState.checklistDone[it.id] ? `已完成` : `未完成`;
+            const cleanText = it.text.replace(/"/g, `""`);
+            lines.push(`"${g.title}","${cleanText}","${st}"`);
+          });
+        });
+        const csvContent = `\uFEFF` + lines.join(`\n`);
+        if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+          window.notebookAppApi.triggerFileDownload({
+            content: csvContent,
+            contentType: `text/csv`,
+            encoding: `UTF-8`,
+            filename: `pet_readiness_checklist.csv`
+          });
+          showToast(`已匯出飼前準備清單表格（pet_readiness_checklist.csv）`);
+        } else {
+          showToast(`目前預覽環境不支援直接下載，請於正式工作區匯出。`);
+        }
+        return;
+      }
+
+      // TXT report
+      const adviceEls = Array.from(document.querySelectorAll(`#advice-list .advice-item`));
+      const adviceText = adviceEls.map((el, i) => `${i + 1}. ${el.textContent.trim().replace(/\s+/g, ` `)}`).join(`\n`);
+      const checklistText = groups.map((g) => {
+        const itemsStr = g.items.map((it) => `  [${appState.checklistDone[it.id] ? `x` : ` `}] ${it.text}`).join(`\n`);
+        return `【${g.title}】\n${itemsStr}`;
+      }).join(`\n\n`);
+
+      const report = [
+        `=== 寵物飼養前全方位評估報告 ===`,
+        `評估時間：${new Date().toLocaleDateString(`zh-TW`)}`,
+        `目標物種：${appState.targetSpecies} | 鎖定品種：${pinned ? pinned.name : `未指定`}`,
+        `飼育準備度總分：${res.total} / 100（${res.tierLabel}）`,
+        `  - 經濟能力：${res.fin} / 100（預估首年投入 NT$${res.firstYear.toLocaleString()}）`,
+        `  - 時間投入：${res.time} / 100`,
+        `  - 環境安全：${res.env} / 100`,
+        `  - 照護法規：${res.know} / 100`,
+        ``,
+        `--- 個人化改善建議 ---`,
+        adviceText,
+        ``,
+        `--- 飼前準備清單 (Checklist) ---`,
+        checklistText
+      ].join(`\n`);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: report,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `pet_readiness_report.txt`
+        });
+        showToast(`已匯出完整評估報告（pet_readiness_report.txt）`);
+      } else {
+        showToast(`目前預覽環境不支援直接下載，請於正式工作區匯出。`);
+      }
+    }
+
+    // Boot
+    document.addEventListener(`DOMContentLoaded`, () => {
+      loadStateAndInit();
+    });
+  </script>
+</body>
+</html>
