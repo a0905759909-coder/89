@@ -2157,57 +2157,49 @@
       saveState();
     }
 
-    function handleResetClick(btn) {
-      if (!btn) return;
-      if (btn.dataset.armed !== `true`) {
-        btn.dataset.armed = `true`;
-        btn.classList.add(`is-armed`);
-        btn.textContent = `再次點擊確認重設`;
-        setTimeout(() => {
-          if (btn.dataset.armed === `true`) {
-            btn.dataset.armed = `false`;
-            btn.classList.remove(`is-armed`);
-            btn.textContent = `重設評估`;
-          }
-        }, 4000);
-        return;
-      }
-      btn.dataset.armed = `false`;
-      btn.classList.remove(`is-armed`);
-      btn.textContent = `重設評估`;
+function handleResetClick(btn) {
+  const targetBtn = (btn && btn.currentTarget) ? btn.currentTarget : btn;
+  if (targetBtn) {
+    targetBtn.dataset.armed = 'false';
+    targetBtn.classList.remove('is-armed');
+    targetBtn.textContent = '重設評估';
+  }
 
-      appState = {
-        targetSpecies: `dog`,
-        catalogSpecies: `dog`,
-        foodSpecies: `dog`,
-        foodLight: `all`,
-        breedCatFilter: `all`,
-        selectedBreedId: `d8`,
-        pinnedBreedId: ``,
-        assessment: {
-          monthlyBudget: `mid`,
-          initBudget: `mid`,
-          medReserve: `small`,
-          dailyTime: `one2two`,
-          travelPlan: `sitter`,
-          housing: `rent_ok`,
-          envWindow: true,
-          envHazard: false,
-          lawChip: true,
-          lawVaccine: true,
-          lawNeuter: true,
-          knowBehavior: false,
-          knowLifetime: true
-        },
-        scenarios: { sc_medical: ``, sc_housing: ``, sc_behavior: `` },
-        matcher: { space: `apt`, activity: `med`, cling: `balanced`, groom: `moderate` },
-        checklistDone: {},
-        customChecklist: []
-      };
-      syncControlsFromState();
-      renderAll();
-      saveState();
-    }
+  localStorage.clear();
+
+  appState = {
+    targetSpecies: 'dog',
+    catalogSpecies: 'dog',
+    foodSpecies: 'dog',
+    foodLight: 'all',
+    breedCatFilter: 'all',
+    selectedBreedId: 'd8',
+    pinnedBreedId: '',
+    assessment: {
+      monthlyBudget: '',
+      initBudget: '',
+      medReserve: '',
+      dailyTime: '',
+      travelPlan: '',
+      housing: '',
+      envWindow: false,
+      envHazard: false,
+      lawChip: false,
+      lawVaccine: false,
+      lawNeuter: false,
+      knowBehavior: false,
+      knowLifetime: false
+    },
+    scenarios: { sc_medical: '', sc_housing: '', sc_behavior: '' },
+    matcher: { space: 'apt', activity: 'med', cling: 'balanced', groom: 'moderate' },
+    checklistDone: {},
+    customChecklist: []
+  };
+
+  syncControlsFromState();
+  renderAll();
+  saveState();
+}
 
     // =========================================================================
     // 6. RENDERING FUNCTIONS
