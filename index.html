@@ -1925,20 +1925,20 @@
       const sc = appState.scenarios;
 
       // Base scores
-      let fin = 0;
-      fin += ({ low: 10, mid: 24, high: 30, ultra: 35 }[a.monthlyBudget] || 20);
-      fin += ({ low: 8, mid: 16, high: 20 }[a.initBudget] || 12);
-      fin += ({ none: 0, small: 12, medium: 28, strong: 35 }[a.medReserve] || 10);
+  let fin = 0;
+  fin += ({ low: 10, mid: 24, high: 30, ultra: 35 }[a.monthlyBudget] || 0);
+  fin += ({ low: 8, mid: 16, high: 20 }[a.initBudget] || 0);
+  fin += ({ none: 0, small: 12, medium: 28, strong: 35 }[a.medReserve] || 0);
 
-      let time = 0;
-      time += ({ under1: 15, one2two: 42, two3plus: 55 }[a.dailyTime] || 30);
-      time += ({ none: 5, sitter: 22, family: 25 }[a.travelPlan] || 15);
+  let time = 0;
+  time += ({ under1: 15, one2two: 42, two3plus: 55 }[a.dailyTime] || 0);
+  time += ({ none: 5, sitter: 22, family: 25 }[a.travelPlan] || 0);
 
-      let env = 0;
-      env += ({ rent_unconfirmed: 8, rent_ok: 36, owned_conflict: 18, owned_ok: 45 }[a.housing] || 20);
-      if (a.envWindow) env += 20;
-      if (a.envHazard) env += 15;
-
+  let env = 0;
+  env += ({ rent_unconfirmed: 8, rent_ok: 36, owned_conflict: 18, owned_ok: 45 }[a.housing] || 0);
+  if (a.envWindow) env += 20;
+  if (a.envHazard) env -= 15;
+      
       let know = 0;
       if (a.lawChip) know += 12;
       if (a.lawVaccine) know += 12;
